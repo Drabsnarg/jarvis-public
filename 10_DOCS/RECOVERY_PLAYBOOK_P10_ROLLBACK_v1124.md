@@ -1,0 +1,322 @@
+# Recovery playbook P-10: roll back v1.1.24 to the previous release
+
+**PREPARED ONLY. Nothing here has been run, and nothing here authorizes a tag or an install.**
+
+**Filled at release 2026-11-20 (`70_LOGS/v1124_fill_step9.py`).** Written 2026-11-20 by Claude Code (builder), docs-only, from the v1.1.23 draft of this playbook (1aac7f5), itself from `RECOVERY_PLAYBOOK_P10_ROLLBACK_v1122.md` at the v1.1.22 tag commit e3ca75b (pins, version and rollback target changed; the schema rows rewritten for a 46 -> 46 release). Labels: CONFIRMED, UNVERIFIED, HYPOTHESIS. Rollback has never run on a real install. Every placeholder was filled from a real read, never guessed. Approval: D125 (no manual signature).
+
+**This playbook recovers a known version. It can never ship a new one.**
+
+## 0. READ THIS FIRST: what a rollback costs
+
+**v1.1.24 DIFFERENCE (read first). Rolling back v1.1.24 to v1.1.22 is expected to be CODE-ONLY: the database is NOT restored.** v1.1.24 adds no migration (schema 46 -> 46; `git diff e3ca75b <tag> -- 20_SRC/jarvis_engine/db.py` is empty). `Invoke-JarvisDbRestoreIfNeeded` (`30_SCRIPTS/jarvis-deploy-lib.ps1:325-351`, unchanged since e3ca75b) restores only when the live schema differs from the matched pre-install backup's, so with both at 46 it returns nothing and the result line reads `database: unchanged` (code read: CONFIRMED; on a real install: UNVERIFIED). Rows written after install are KEPT, and the engine starts in its prior pause state (only the restore path's `backup_state.safe_database`, `backup_state.py:160`, sets `paused`). Where the text below still describes the v1.1.22 data-restored path, the rows in this section win. A `database: restored` result here means the live schema differed from 46 (an unexpected migration or a damaged database): stop and report.
+
+**What would be lost ONLY IF the data-restored path ran (not expected for v1.1.24; see above):**
+
+- Every **task record and task step** written after the install (the planner's plans, evidence and results).
+- Every **send card and send proposal** written after the install, including any waiting for CJ's click.
+- Every **memory row and memory proposal** written after the install, and the new event-loop rules and cursors.
+- Everything else Jarvis wrote after the install: chat, work, approvals, Research Desk reports, agent runs, action log.
+
+Nothing is destroyed: the whole post-install database is moved aside into `C:\Jarvis\backups\rolled-back_v1.1.24_<time>\` and kept. But it is **not in the live system**, and the older release cannot read it. Getting individual rows back out is a separate, manual job that this playbook does not do.
+
+**What is not lost:** everything that existed at the moment the install took its backup (step D7 of the install). Gmail itself is untouched; Jarvis never deletes mail. Nothing is sent by a rollback.
+
+**Jarvis comes back paused** and stays paused until CJ decides otherwise (section 7.3).
+
+Expected for v1.1.24: nothing is lost (code-only). Under D125 the rollback is pre-authorized only for an unhealthy install or a failed step 11, never for an agent or plan failure.
+
+## 1. What differs from v1.1.22's P-10
+
+| Change | Why |
+|---|---|
+| Target is **`v1.1.22`** (commit `e3ca75b72955b3b8d0250ce5500651b88b6f088d`, read live at step 8b, 2026-11-20, `70_LOGS/v1124_step8b_reads.txt`: VERIFIED, manifest `5B8C637E35C1C9A5E4C0B5B6D0B563B2A75F58E995FD853BD7065C2EFE8C4E2D`, schema ok 46): whatever `C:\Jarvis\current\RELEASE.json` said at install time (runbook step 8b, read live and re-read at step 10). Expected today: `v1.1.22`, commit `e3ca75b72955b3b8d0250ce5500651b88b6f088d`, a qualified release. | The target is never taken from this document. Section 4 row 4 checks it again. |
+| **Schema is 46 -> 46** (expected; the installed schema is read at step 8b). v1.1.22 was 42 -> 46 (data-restored path). | No restore: `database: unchanged` (`jarvis-deploy-lib.ps1:325-351`, unchanged since `e3ca75b`; CONFIRMED by code read). On a real install: UNVERIFIED. |
+| The data-restored path ends **paused** (P-08 section 1, decision 2). The expected code-only path does not change the pause state. | D125 covers P-10 for v1.1.24. |
+| Tools come from the v1.1.24 preflight `10_DOCS/RECOVERY_TOOLS_PREFLIGHT_v1124.ps1`, blob `0f21dbe79189a4cca6dfb0bba214e05837558882` (the `$preBlob` value in `RELEASE_v1124_STEP10.ps1`). It pins the `30_SCRIPTS` and `20_SRC` trees of the v1.1.24 code commit (the same trees as v1.1.23's); the install, deploy, rollback and release scripts themselves are unchanged since `e3ca75b` (CONFIRMED 2026-11-17). | Run from `$repo`, never from `$clone`. |
+| The rollback scripts themselves are unchanged since v1.1.22: `rollback-jarvis.ps1`, `jarvis-deploy-lib.ps1`, `jarvis_release.py`, `manager-recovery.py` do not appear in `git diff --name-only e3ca75b HEAD -- 30_SCRIPTS`. | CONFIRMED read-only 2026-11-20: `git diff --name-only e3ca75b de321a7 -- 30_SCRIPTS` lists only builder tools (`v1123_lane_smoke.py`, `v1123_search_probe.py`, `v1123_model_bench.py`, and a model parameter in `v1121_planner_capture.py` / `v1122_spam_precision.py`); `git diff e893129 de321a7 -- 20_SRC 30_SCRIPTS` is empty (v1.1.24 changes only `40_TESTS` over v1.1.23) |
+| No D8 branch (as in v1.1.22). A failed Apply that leaves `current` on v1.1.24 at D8 is stop-and-report. | P-08's `P08_D8_GATE.ps1` is v1.1.8-specific and not re-derived. |
+
+## 2. Pinned tools
+
+Run all tools from a fresh clone, not from the T: checkout. Pinned commit: `2c2b4e07b4209c6652c3179630d5c2c241fe7238` (the v1.1.24 tag commit).
+
+| File | Git blob | Label |
+|---|---|---|
+| `30_SCRIPTS/rollback-jarvis.ps1` | `58920df71bea93dea91aa752140432ae168e15de` (at 2c2b4e0, `git rev-parse`; unchanged from v1.1.22) | fill from `git rev-parse <pin>:<path>` |
+| `30_SCRIPTS/jarvis-deploy-lib.ps1` | `107ed35cb8e177136c0df094518bc043f5a300bd` (at 2c2b4e0, `git rev-parse`; unchanged from v1.1.22) | same |
+| `30_SCRIPTS/jarvis_release.py` | `35a5616f67fc5fd299c8fbb62aff2512f2931700` (at 2c2b4e0, `git rev-parse`; unchanged from v1.1.22) | same |
+| `30_SCRIPTS/manager-recovery.py` | `280d1bb9a3a0cdaabefe95eb8c64129bbb54db55` (at 2c2b4e0, `git rev-parse`; unchanged from v1.1.22) | same |
+| `10_DOCS/P03_POST_CHECKS.py`, `P03_RESTORED_STATE_REPORT.py`, `INSTALLED_STATE_CHECK_1-6.py` | `0c4e593eacb84b5d5d8b4a941dff631c219e48a4`, `8fb478690e42549010225595431ba70573e9cb32`, `0d64fbc609b8e571289ebec4c1a0a40afa0bf72f` (at 2c2b4e0, `git rev-parse`; unchanged from v1.1.22) | expectations for schema 46 UNVERIFIED |
+| `10_DOCS/RECOVERY_TOOLS_PREFLIGHT_v1124.ps1` (run from `$repo`) | `0f21dbe79189a4cca6dfb0bba214e05837558882` | written 2026-11-20 as a comment-only copy of the v1123 preflight (audited with v1.1.23) |
+
+The v1.1.22 values in brackets are for comparison only. A blob that differs from them is not wrong; a blob that differs from the line above it is a stop. Pins do not control Python, Git or `__pycache__` under `C:\Jarvis\releases` (P-08 section 2).
+
+## 3. Trigger predicate
+
+**All must be true:**
+
+- `C:\Jarvis\current` is `v1.1.24`.
+- The install finished: the installer printed `INSTALLED: YES` and no `DEPLOY FAILED`. A `HEALTHY: NO` install exits 3; that is a finished install and can lead here. A failed start during Apply goes through the installer's own recovery (`Invoke-JarvisRecovery`), not here.
+- At least one failed and was recorded: post-release verification (manifest, pins, DB integrity, health); `http://127.0.0.1:8765/healthz` non-200 after one normal restart of the logon task; the engine repeatedly fails to report `core_start`.
+- CJ has decided to roll back **knowing section 0**.
+
+**Not triggers:** wanting another version; a data problem with a healthy schema; a security incident (use containment); any problem while v1.1.24 is not current; a Gmail or Calendar mutation gate found ON (report; rollback does not turn gates off); a wrong task, plan or draft by an agent (pause or delete it; that is not a reason to lose all data since install).
+
+**Uncovered means stop, take no pre-approved action, and report to CJ.** This includes any Apply failing at D6, D7 or D8 (P-11 covers part of those), and a D8 failure leaving `current` on v1.1.24.
+
+## 4. Preconditions
+
+Run step 1b. Every row must pass.
+
+| # | Check | Required |
+|---|---|---|
+| 1 | Volume | T: labeled exactly `AITOOLS` |
+| 2 | Tools | Preflight blob and helper blobs match section 2; `-Mode Clone` ends with a folder path and exit 0 |
+| 3 | Current | `current` prints `v1.1.24` |
+| 4 | Target | `previous` prints exactly the tag the request recorded at install time (`$target`, filled below), and `RELEASE.json` of that release agrees |
+| 5 | Target integrity | `verify --dir C:\Jarvis\releases\<target>` prints `VERIFIED`; its `MANIFEST.json` hash equals the request's recorded value |
+| 6 | Backup | Exactly one actual `jarvis_*_pre-v1.1.24.db`, its `.manager.zip` beside it, and `schema` on it prints the schema recorded in the request (expected `ok 46`). None or several: stop. Never choose by hand. |
+| 7 | No restore in progress | `C:\Jarvis\home\manager-restore.json` does not exist |
+| 8 | Engine state | `pause` is `running` or `running (no row)`. `paused` or `killed`: stop and ask CJ (scope restriction). |
+| 9 | Leftovers | Existing `rolled-back_*`, `deploy-restore-*`, `restore-kept-*` folders listed and saved |
+| 10 | DB set | Which of `jarvis.db`, `-wal`, `-shm` exist is listed and saved |
+| 11 | Private access | `private_access_enabled`, `private_access_port` and listeners recorded. Never turn it on to pass a check. |
+| 12 | Node restrictions | `node_restrictions` recorded and reported. A `failed_marks` or `own_pauses` entry on `dashboard` or an ancestor survives rollback and blocks health. Tell CJ before step 3. |
+| 13 | Window | CJ confirms one exclusive window: no other release, restore, cleanup or agent session on `C:\Jarvis` or the T: repo. |
+| 14 | No history leftover | `C:\Jarvis\releases\history.json.tmp` does not exist. Never delete it under P-10. |
+| 15 | Gates | Gmail and Calendar mutation gates recorded (expected OFF). Rollback must not change them. |
+| 16 | **Loss recorded** | The counts of rows that will be lost are read and saved (step 1b, last block), and CJ has seen them. A zero is still recorded. CJ confirms in writing that losing them is accepted. |
+
+## 5. What the script does
+
+`30_SCRIPTS/rollback-jarvis.ps1 -ExpectedCurrent v1.1.24 -ExpectedTarget <target>`. It refuses before stopping anything if `current` or `previous` differ from those tags, or if `history.json.tmp` exists. Then it stops the `JarvisEngine` task, restores the matched database and manager files ONLY if the schema versions differ (for v1.1.24 they are both 46, so it is expected to skip this), moves the failed set to `C:\Jarvis\backups\rolled-back_v1.1.24_<time>` (never deletes), switches `current`, and starts the task. It writes only under `C:\Jarvis`. (From the v1.1.22 playbook and P-08 section 5; the script is unchanged since then, but none of this has run on a real install. UNVERIFIED.)
+
+## 6. Exact steps
+
+CJ runs these on the local PC in one PowerShell window. The two values below are filled from the signed request, never from memory:
+
+- `$target` = `v1.1.22` (the rollback target tag, step 8b live read 2026-11-20)
+- `$targetMan` = `5B8C637E35C1C9A5E4C0B5B6D0B563B2A75F58E995FD853BD7065C2EFE8C4E2D` (its `MANIFEST.json` SHA-256 from the request, step 8b)
+
+**Step 0: launch check.** Same block as P-08 step 0 (`RECOVERY_PLAYBOOK_P08_ROLLBACK_v117.md` lines 169-173). A Windows PowerShell window with PowerShell 7 module paths first cannot find `Get-FileHash`. Any error: stop, nothing changed.
+
+**Step 1a: tools clone.**
+
+```powershell
+$repo = 'T:\010_AITOOLS\JARVIS-ENGINE'
+$pin  = '2c2b4e07b4209c6652c3179630d5c2c241fe7238'
+$target = 'v1.1.22'
+$targetMan = '5B8C637E35C1C9A5E4C0B5B6D0B563B2A75F58E995FD853BD7065C2EFE8C4E2D'
+(Get-Volume -DriveLetter T).FileSystemLabel
+git -C $repo hash-object 10_DOCS\RECOVERY_TOOLS_PREFLIGHT_v1124.ps1
+$out = powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\10_DOCS\RECOVERY_TOOLS_PREFLIGHT_v1124.ps1" -Mode Clone -Commit $pin
+$out; $LASTEXITCODE
+$base = @($out)[-1]; $clone = "$base\repo"; $tool = "$clone\30_SCRIPTS\jarvis_release.py"; $post = "$clone\10_DOCS\P03_POST_CHECKS.py"
+```
+
+Blob must match section 2. `PREFLIGHT STOP:` or a non-zero exit: stop, nothing changed.
+
+**Step 1b: read-only preflight.** Save the output.
+
+```powershell
+python -I -B $tool current --root C:\Jarvis
+python -I -B $tool previous --root C:\Jarvis
+python -I -B $tool verify --dir "C:\Jarvis\releases\$target"
+(Get-FileHash "C:\Jarvis\releases\$target\MANIFEST.json" -Algorithm SHA256).Hash
+Get-Content "C:\Jarvis\releases\$target\RELEASE.json" -Raw
+python -I -B $tool schema --file C:\Jarvis\home\data\jarvis.db
+$bk = @(Get-ChildItem C:\Jarvis\backups -Filter 'jarvis_*_pre-v1.1.24.db' | Where-Object { $_.Name -match '^jarvis_.+_pre-v1\.1\.24\.db$' })
+$bk.Count
+Get-ChildItem C:\Jarvis\backups -Filter 'jarvis_*_pre-v1.1.24.db*' | Select-Object Name, Length, LastWriteTime
+python -I -B $tool schema --file $bk[0].FullName
+Test-Path ($bk[0].FullName + '.manager.zip')
+Test-Path C:\Jarvis\home\manager-restore.json
+Test-Path C:\Jarvis\releases\history.json.tmp
+Get-ChildItem C:\Jarvis\home\data -Filter 'jarvis.db*' | Select-Object Name, Length, LastWriteTime
+python -I -B $post
+Get-ChildItem C:\Jarvis\backups -Directory -Filter 'rolled-back_*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis -Directory -Filter 'deploy-restore-*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis\home -Directory -Filter 'restore-kept-*' | Select-Object Name, LastWriteTime
+Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -in 8765,8766 | Select-Object LocalAddress, LocalPort, OwningProcess
+```
+
+If `private_access_port` is not 8766, repeat the last line with that port. Expected: `v1.1.24`, `$target`, `VERIFIED`, live schema `ok 46` (UNVERIFIED string), backup `ok 46` (or the schema the request recorded), `$bk.Count` 1. A failed row: **stop. Nothing has changed.**
+
+**Last block of step 1b: what WOULD be lost if a restore ran (read-only, row 16; for v1.1.24 a restore is not expected).** Counts of the rows that exist only in the live database. The table names come from `20_SRC/jarvis_engine/db.py` migrations 43 to 46 at the tag commit (the names below are from a read at HEAD and are UNVERIFIED for the tag; re-read them). It opens the database read-only:
+
+```powershell
+$py = @'
+import sqlite3, sys
+c = sqlite3.connect("file:" + sys.argv[1].replace("\\", "/") + "?mode=ro", uri=True)
+for t in ("task_record", "task_step", "send_proposal", "personal_memory", "personal_memory_proposal", "event_rule", "event_task"):
+    try:
+        print(t, c.execute("SELECT COUNT(*) FROM " + t).fetchone()[0])
+    except Exception as e:
+        print(t, "unreadable:", e)
+'@
+$py | python -I -B - C:\Jarvis\home\data\jarvis.db
+```
+
+Save the output with the date and time. Show it to CJ. (This reads a live database that the engine has open; it is a read-only open. A failure here is reported, not worked around. UNVERIFIED.)
+
+**Step 2: final recheck and roll back.** Paste as one block. It runs once, and only if nothing changed. **Do not run it a second time, whatever it prints.**
+
+```powershell
+$chk = powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\10_DOCS\RECOVERY_TOOLS_PREFLIGHT_v1124.ps1" -Mode Check -Base $base -Commit $pin; $chkExit = $LASTEXITCODE
+$cur = python -I -B $tool current --root C:\Jarvis
+$prv = python -I -B $tool previous --root C:\Jarvis
+$ver = python -I -B $tool verify --dir "C:\Jarvis\releases\$target"
+$man = (Get-FileHash "C:\Jarvis\releases\$target\MANIFEST.json" -Algorithm SHA256).Hash
+$now = @(Get-ChildItem C:\Jarvis\backups -Filter 'jarvis_*_pre-v1.1.24.db' | Where-Object { $_.Name -match '^jarvis_.+_pre-v1\.1\.24\.db$' })
+$mrk = Test-Path C:\Jarvis\home\manager-restore.json
+$hst = Test-Path C:\Jarvis\releases\history.json.tmp
+"check=$chkExit current=$cur previous=$prv verify=$ver manifest=$man backups=$($now.Count) marker=$mrk historytmp=$hst"
+if ($chkExit -eq 0 -and $cur -eq 'v1.1.24' -and $prv -eq $target -and $ver -eq 'VERIFIED' -and $man -eq $targetMan -and $now.Count -eq 1 -and $now[0].Name -eq $bk[0].Name -and -not $mrk -and -not $hst) {
+    $t0 = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ss') + '+00:00'
+    $t0
+    powershell -NoProfile -ExecutionPolicy Bypass -File "$clone\30_SCRIPTS\rollback-jarvis.ps1" -ExpectedCurrent v1.1.24 -ExpectedTarget $target
+    $LASTEXITCODE
+} else { 'STOP: state changed since step 1. The rollback did not run.' }
+```
+
+(block shape: v1.1.22 P-10, itself from P-08.) `$targetMan` is filled from the request, never from this file. Success prints one of these and exit 0 (UNVERIFIED for this release):
+
+```text
+ROLLED BACK from v1.1.24 to <target> (started: True; database: restored)
+ROLLED BACK from v1.1.24 to <target> (started: True; database: unchanged)
+```
+
+For v1.1.24, `database: unchanged` is the **expected** result (schemas equal at 46). `database: restored` would mean the live schema was not 46: **stop, stay as the script left it, report** (section 7.1).
+
+**Step 3: post-checks.** Section 7.1 first; it decides which path ran. Save the output.
+
+**Step 4: restored-state report.** Section 7.3. P-10 then ends, paused.
+
+**Step 5: report.** Section 9.
+
+## 7. State predicates
+
+| State | After the rollback (the only expected path) |
+|---|---|
+| `current` | `$target` |
+| `previous` | `v1.1.24` |
+| Manifest / pins | `verify --dir C:\Jarvis\current` passes; hash matches the request |
+| Schema | live `ok 46` (unchanged by a code-only rollback) |
+| `core_start` | `release=<target>`, code `paused`, time after `$t0` |
+| `pause` | `paused` |
+| Core tick | `core_tick_age_s` 10 or less |
+| Task | `Running` |
+| Health | **No answer, expected** |
+| Listeners | **Not 8765 and not the recorded private port, expected** |
+| Data | Every DB-set member step 1 listed is in `rolled-back_v1.1.24_*`, not live. Task, send-card and memory rows written after install are there only. |
+| v1.1.24 release folder | present, never removed |
+
+### 7.1 Did the restore run?
+
+```powershell
+Get-ChildItem C:\Jarvis\backups -Directory -Filter 'rolled-back_v1.1.24_*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis -Directory -Filter 'deploy-restore-*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis\home -Directory -Filter 'restore-kept-*' | Select-Object Name, LastWriteTime
+python -I -B $post --t0 $t0
+```
+
+Expected for v1.1.24: a code-only result (no new restore folders, `database: unchanged`). **All four rows must agree, or stop.** New restore folders with `database: restored` are a stop-and-report result here. Also run `python -I -B "$clone\10_DOCS\INSTALLED_STATE_CHECK_1-6.py"` and read its tag rows with the target's values (UNVERIFIED for these schemas).
+
+### 7.2 Paused after restore, or a real failure?
+
+Good only if every row passes: step 2 shows `database: unchanged`, `started: True`, exit 0; section 7.1 agrees; `pause` is what it was before the rollback; `core_start` is `release=<target>`, code `paused`, after `$t0`; `core_tick_age_s` 10 or less and task `Running`; `schema` on the live DB is `ok 46` and `manager-restore.json` is absent; `current`, manifest and pins as in section 7; no listener on 8765 or the private port and `healthz` says `no answer`; `node_restrictions` saved and every entry reported. Any other result: stop (section 8). These rows prove a live paused core, not that Jarvis could resume.
+
+### 7.3 P-10 ends here, paused
+
+**No resume under P-10, by anyone.** Run the report (reads only), using the exact new folder names from 7.1:
+
+```powershell
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+python -I -B "$clone\10_DOCS\P03_RESTORED_STATE_REPORT.py" --failed-dir 'C:\Jarvis\backups\<new rolled-back folder>' --kept-dir 'C:\Jarvis\home\<new restore-kept folder>' --backup-db $bk[0].FullName > "$repo\70_LOGS\p10_restored_state_$stamp.json"
+$LASTEXITCODE
+```
+
+(arguments from P-08 line 393.) Required: exit 0, `comparison` is `available`, `retained_files_unchanged` is `true`. Non-zero: stop, stay paused, report. Resuming is a separate CJ decision; whoever scopes it needs P-03 section 7.3's list of what a global resume does.
+
+### 7.4 What a restore changes
+
+`safe_database` (`20_SRC/jarvis_engine/backup_state.py`) rewrites the restored copy so old approvals cannot replay (P-08 section 7.4; unchanged-file status for this release UNVERIFIED). Here the restore also removes everything written since install (section 0). It remains in the moved-aside folder only. **Send cards:** any card that was waiting for CJ's click is gone from the live system; nothing was sent, and nothing will be. Resending needs a new request in the older release.
+
+### 7.5 Files left behind
+
+Never deleted by P-10. Several hold plain copies of Jarvis data: keep on this PC, never upload.
+
+| Path | Holds |
+|---|---|
+| `C:\Jarvis\backups\rolled-back_v1.1.24_<time>\` | The failed DB set including every row written since install |
+| `C:\Jarvis\deploy-restore-<id>\` | Plain copy of the restored DB |
+| `C:\Jarvis\home\restore-kept-<id>\` | The manager files replaced |
+| `C:\Jarvis\backups\jarvis_*_pre-v1.1.24.db` and `.manager.zip` | The backup, retained |
+| `C:\JarvisBackup\jarvis-backup-*.jvbk` (the file from runbook step 8c) | The independent encrypted backup, retained |
+| `-shm` and `-wal` beside them | SQLite side files from read-only `schema` |
+| `%TEMP%\jx-recovery-tools-<id>\` | Tools clone only |
+
+## 8. Stop conditions
+
+Stop and change nothing further if any of these happen:
+
+- Any section 4 row fails, or the preflight prints `PREFLIGHT STOP`.
+- `previous` is not `$target`, or the step 2 recheck prints `STOP`.
+- The script prints `ROLLBACK FAILED (...)` or anything but a success line, or `started: False`, or `database: restored` (unexpected for v1.1.24).
+- Section 7.1 rows disagree or show more than one new folder of a kind.
+- Any section 7.2 row, any 7.4 mismatch, or the 7.3 report exits non-zero.
+- A credential, key or passphrase would be needed.
+
+Messages (P-08 section 8, UNVERIFIED at this candidate): `R0 inputs`, `R0 expected`, `R1 previous`, `R1 expected`, `R1 history` mean nothing changed. `R1 stop` means the engine state is unknown. `R3 database`, `R2 switch`, `R4 start` mean the engine is stopped or not confirmed running and state is unknown or mixed.
+
+**If step 2 was interrupted or stopped at `R1 stop`, `R2`, `R3` or `R4`:** capture read-only and report. Never remove the marker, never retry.
+
+```powershell
+python -I -B $tool current --root C:\Jarvis
+(Get-ScheduledTask -TaskName JarvisEngine).State
+Test-Path C:\Jarvis\home\manager-restore.json
+Get-Content C:\Jarvis\home\manager-restore.json -ErrorAction SilentlyContinue
+Test-Path C:\Jarvis\releases\history.json.tmp
+Get-ChildItem C:\Jarvis\home\data -Filter 'jarvis.db*' | Select-Object Name, Length, LastWriteTime
+Get-ChildItem C:\Jarvis\backups -Directory -Filter 'rolled-back_v1.1.24_*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis -Directory -Filter 'deploy-restore-*' | Select-Object Name, LastWriteTime
+Get-ChildItem C:\Jarvis\home -Directory -Filter 'restore-kept-*' | Select-Object Name, LastWriteTime
+```
+
+**Do not run the script a second time.** After a success, a second run refuses at `R0 expected`. After an `R3` stop, `current` often still reads v1.1.24 and the same tags would run again. Never change the tags to make a run pass. **If the restore failed and the database is unknown, the independent `.jvbk` from runbook step 8c is the last resort; using it is a separate CJ decision with the recovery key, and is not part of P-10.**
+
+## 9. Evidence
+
+Outputs of steps 1a, 1b (including the loss counts), 2, 3 and 4 with date and time; the trigger that matched and the failed check's output; the `history.json` tail before and after; `$t0` and the exit code; the path section 7.1 found; any `rolled-back_v1.1.24_*` folder name; private-access, `node_restrictions` and gate values before and after; the 7.3 report name and SHA-256. Never capture keys, passphrases, cookies or tokens. Write `50_HANDOFF/HANDOFF_<YYYYMMDD>_p10_run.md`.
+
+## 10. What P-10 may NOT do
+
+- No new code, no edits, no version other than `$target`.
+- No tags other than `-ExpectedCurrent v1.1.24 -ExpectedTarget $target`.
+- No tag created, moved or deleted.
+- No skipped checks, no weakened guard.
+- Nothing deleted: not the v1.1.24 release, failed sets, backups (including the `.jvbk`), `history.json.tmp` or the files in 7.5.
+- No forced restore outside the script's own condition. No hand-copied database or manager files. No hand-edited `history.json` or `current`. **No copying rows from the moved-aside database into the live one**, by hand or by script.
+- No resume, by anyone.
+- No manual change to Serve, Tailscale, private access, credentials, models, switches, grants, Gmail or Calendar gates, or scheduled-task definitions. The operation's own effects (7.4) are reported, not undone.
+
+## 11. Rollback of the rollback
+
+None automatic. If the script stopped partway, reversal is best-effort only for caught errors; a crash runs none. Do not assume the old set is back: capture, stay stopped, report. If rollback succeeded but the target is unhealthy: stop and report; nothing further is pre-approved. Returning to v1.1.24 needs CJ's fresh decision under the release rules, and the rows written after install stay in the moved-aside folder; (for v1.1.24 no migration runs either way: schema 46). After a data restore Jarvis stays paused and the moved-aside set stays where it is.
+
+## 12. Expiry and review (proposed; CJ to set)
+
+Expires at the earliest of: installation of any release after v1.1.24; v1.1.24 ceasing to have the recorded target as its retained previous release; any pinned file changing; or 91 days after CJ signs. Review 60 days after signing. UNVERIFIED: these mirror v1.1.22 P-10 section 12 and need CJ's words.
+
+## 13. What the target brings back
+
+Everything in v1.1.24 that is not in the target goes away: the subscription AI lanes (claude -p, codex exec), the local model manager and switch (a selected model other than qwen3:8b is no longer honoured by v1.1.22 code), keep_alive following the host (v1.1.22 chat sends 30 min again), the v1.1.23 fixes 2b-2g, and the v1.1.24 browser-test renderer change (tests only; nothing in the running product). Any known defect fixed in v1.1.24 returns, and the database returns to the schema of the pre-install backup. The list of what v1.1.24 fixes is in `50_HANDOFF/HANDOFF_20261118_v1123_build.md`, `50_HANDOFF/HANDOFF_20261120_v1124_build.md` and `10_DOCS/RELEASES.md` (the v1.1.23 and v1.1.24 handoffs and release notes). The `test_private_access_browser` intermittent defect is UNRESOLVED either way (as of v1.1.22; re-check).
+
+## 14. Approval record
+
+| Step | By | Date | Reference |
+|---|---|---|---|
+| Draft 1 written | Claude Code (builder) | 2026-11-20 | this file (from the v1.1.23 draft at 1aac7f5, itself from the v1.1.22 playbook at e3ca75b) |
+| Different-model review | Codex | pending | `60_AUDIT/<file>` |
+| Drill on disposable roots | none | pending | No drill covers this playbook. The code-only (46 -> 46) path has not been exercised on a real install. |
+| CJ signature | Approved under D125 (CJ standing approval via chat 2026-11-20 23:12 EST: D117/D123 terms carried to the v1.1.24 install; no manual signature) | 2026-11-20 | Text approved: blob 16e2402c6bd6ab494e2f4e416fccc8ce3cfa62b5, SHA-256 DE996B825A25E2FB48E8576FAADA20A4F1B7430BE4F3EF24FA7692770D9BA47E (this file before this row changed). |

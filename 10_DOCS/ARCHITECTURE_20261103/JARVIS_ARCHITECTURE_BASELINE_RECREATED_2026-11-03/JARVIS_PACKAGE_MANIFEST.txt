@@ -1,0 +1,14 @@
+JARVIS Architecture Baseline Package - regenerated 2026-11-03
+
+STATUS: DRAFT. Not approved or frozen. PLANNING ONLY.
+
+Includes 111 summarized ADRs (011-121), 14 audit clarifications, the
+baseline review and the Claude read-only planning assignment.
+The ADR summaries are a reconstruction, not verbatim original approvals.
+No implementation, release or repo changes are authorized by this archive.
+
+Files (bytes, SHA-256):
+JARVIS_00_Baseline_Review.md (9862 bytes) 2427051d14fabe4e95f5c3466045aecfc608ac12ccdcc5146828c869a89fd6dd
+JARVIS_01_ADR_Register_011-121.md (15901 bytes) b61423e7e8e225a1e7691a5b74427897a259f6d0d0c0cecbd2527a71b0e0c6b9
+JARVIS_02_Audit_Clarifications.md (6425 bytes) 60507e96d964da3afbe6b1a9f5c150ff39bbd67787dcc28456154ae283b5a962
+JARVIS_03_Claude_Planning_Only.md (13871 bytes) b703e5e027c448b59b8493c40a27401c5e4d18aed70e5a8b2477beae800d0587

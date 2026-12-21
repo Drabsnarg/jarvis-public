@@ -1,0 +1,35 @@
+# Third-party files shipped with Jarvis
+
+Every file here was fetched ONCE, on 2026-10-29, by Claude Code (sphere round PART 1), from the official source named, into a scratch folder of its own, then copied into the release unchanged. Nothing is fetched at run time: the dashboard serves these files itself from 127.0.0.1. `40_TESTS/test_sphere_vendor.py` checks each file's SHA-256 against this table and that its license text ships beside it. `.gitattributes` keeps them byte for byte (no line-ending changes).
+
+| Shipped file (under `20_SRC/jarvis_gui/static/`) | SHA-256 | Source | License |
+|---|---|---|---|
+| `vendor/three.module.min.js` | `08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7` | three.js r170 (`const t="170"` in the file), `https://raw.githubusercontent.com/mrdoob/three.js/r170/build/three.module.min.js` (the official repository, tag r170) | MIT |
+| `vendor/three.LICENSE.txt` | `4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454` | `https://raw.githubusercontent.com/mrdoob/three.js/r170/LICENSE` | (the license text) |
+| `fonts/Manrope-wght.ttf` | `3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6` | Manrope variable (weights 200-800), `ofl/manrope/Manrope[wght].ttf` in the Google Fonts repository `github.com/google/fonts` at commit `58466038e19d5a14053e0c9f863715e74af0fe0e` | SIL OFL 1.1 |
+| `fonts/Manrope-OFL.txt` | `58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b` | `ofl/manrope/OFL.txt`, same commit | (the license text) |
+| `fonts/IBMPlexMono-Regular.ttf` | `6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46` | `ofl/ibmplexmono/IBMPlexMono-Regular.ttf`, same commit | SIL OFL 1.1 (Reserved Font Name "Plex") |
+| `fonts/IBMPlexMono-Medium.ttf` | `a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755` | `ofl/ibmplexmono/IBMPlexMono-Medium.ttf`, same commit | SIL OFL 1.1 (Reserved Font Name "Plex") |
+| `fonts/IBMPlexMono-OFL.txt` | `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da` | `ofl/ibmplexmono/OFL.txt`, same commit | (the license text) |
+| `fonts/Inter-wght.ttf` | `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031` | v1.1.28 (D137): Inter variable (opsz, weights 100-900), `ofl/inter/Inter[opsz,wght].ttf` in `github.com/google/fonts` at commit `6ebe737e44fd64ee736bbc6feed6136a6dbfd222` (fetched 2026-11-25) | SIL OFL 1.1 |
+| `fonts/Inter-OFL.txt` | `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57` | `ofl/inter/OFL.txt`, same commit | (the license text) |
+| `fonts/BigShouldersDisplay-wght.ttf` | `60e208dc276a1c35fc5b62e94f9fb959c40c11783a9eb7548175c14b1fbeb720` | v1.1.28: Big Shoulders Display variable (weights 100-900), `ofl/bigshouldersdisplay/BigShouldersDisplay[wght].ttf`, same commit | SIL OFL 1.1 |
+| `fonts/BigShouldersDisplay-OFL.txt` | `338f9c050f19daeda1d597243faf79f3a3d437c338af58cb7047617d0ce08771` | `ofl/bigshouldersdisplay/OFL.txt`, same commit | (the license text) |
+| `fonts/BigShouldersStencilDisplay-wght.ttf` | `93bbefb9f3a497fcfeec5d1ac85c4a947a32b8e5bcaf3b7b5efff52f1b11b0e4` | v1.1.28: Big Shoulders Stencil Display variable (weights 100-900), `ofl/bigshouldersstencildisplay/BigShouldersStencilDisplay[wght].ttf`, same commit | SIL OFL 1.1 |
+| `fonts/BigShouldersStencilDisplay-OFL.txt` | `338f9c050f19daeda1d597243faf79f3a3d437c338af58cb7047617d0ce08771` | `ofl/bigshouldersstencildisplay/OFL.txt`, same commit | (the license text) |
+| `brand/drabsnarg-mark-color.svg` | `582794bb2d4db74709e249034d79f459a00694610df2d0a48ae0fcd071cc6318` | CJ's own mark, copied unchanged from CJ's brand pack `drabsnarg-brand-identity-v1.2/svg/` (local, read-only) | CJ's (not third-party) |
+| `brand/drabsnarg-mark-light.svg` | `e7c258e34226a68ab73167d5fc21e343df95101b49bc0e1e298d7fc33ec3649d` | the same pack, `svg/` | CJ's (not third-party) |
+| `brand/drabsnarg-app-icon.svg` | `9c51fb50143fe1fbbe85c0e027b167fce2de076df232396067d0ad6642bacd66` | the same pack, `svg/`; `static/jarvis.ico` is drawn from it (`30_SCRIPTS/v1128_make_brand_icon.py`) | CJ's (not third-party) |
+| `brand/favicon.ico` | `c982f73f6cf5d5da3b810f6d92053f2c0243a94238f448a78a575ccd4fcad15b` | the same pack, `web/` | CJ's (not third-party) |
+| `brand/favicon.svg` | `dd32ee46f5d25074d0bdf35738de56543cb7c97921f6a7544ff063759405b0d7` | the same pack, `web/` | CJ's (not third-party) |
+| `20_SRC/psutil/` and `_psutil_windows.pyd` | wheel SHA-256 `eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988`; extension SHA-256 `0035450801BD7D938E9E146C5EC28E619CB5A5F4A18CDC53AC7E9734C7F94F78` | psutil 7.2.2, official PyPI Windows x64 abi3 wheel (2026-01-28); exact version/hash also pinned in `30_SCRIPTS/requirements-monitor-win-py312.lock` | BSD 3-Clause; unmodified license at `20_SRC/psutil-7.2.2.dist-info/LICENSE` (SHA-256 `C7ADC4D5D1337A548B967421F1FBE258B93033A0417708FD6F4E38F8ECBCEB80`) |
+
+## Notes
+
+- **v1.1.28 (D137), CJ's Drabsnarg brand.** The brand pack names its type as free Google Fonts: Inter (reading text), IBM Plex Mono (technical, already shipped), Big Shoulders Display (titles) and Big Shoulders Stencil Display (status labels). The three new families were fetched ONCE on 2026-11-25 by Claude Code from the Google Fonts repository at the commit above (pinned from the GitHub API's `main` head, not a moving branch) into an empty scratch folder; each `.ttf` starts with `00 01 00 00` and each OFL.txt names "SIL OPEN FONT LICENSE Version 1.1". The marks are CJ's own and were copied unchanged from the pack (only the files the dashboard uses); the pack itself was not modified. Manrope stays on disk (no longer referenced by `theme.css`).
+
+- **Why these sources.** three.js: its own repository at the release tag. The fonts: CJ's site (`drabsnarg-v05.pages.dev`) uses Manrope and IBM Plex Mono (`10_DOCS/THEME_FROM_SITE.md`). The Google Fonts repository is where both families are published under the OFL with their license files beside them; Manrope's upstream is `github.com/googlefonts/manrope` (named in its OFL.txt) and IBM Plex's is `github.com/IBM/plex`. The commit was pinned with `git ls-remote https://github.com/google/fonts refs/heads/main` and every file was fetched at that commit, not at a moving branch.
+- **Checks made at fetch time.** three.js: the file declares revision 170, has no `import` statements (one self-contained ES module), no `eval(` or `new Function`, and its only URL string is the XHTML namespace name. Fonts: each starts with the TrueType signature `00 01 00 00`; each OFL.txt names "SIL OPEN FONT LICENSE Version 1.1".
+- **OFL terms kept.** The font files are unmodified, are not sold on their own, and ship with their license and copyright notice. "Plex" is a Reserved Font Name: the files keep their own names, and no modified version is made.
+- **No runtime network.** The page's Content-Security-Policy allows scripts, styles and fonts from the dashboard itself only (`script-src 'self'; style-src 'self'; font-src 'self'`).
+- **Updating.** A new version is a new one-time fetch from the same source, a new row here, and the test's hash changes in the same commit.

@@ -1,0 +1,16 @@
+/* D46: fonts vendored with their SIL OFL 1.1 license files (fonts/*-OFL.txt; sources and SHA-256 in
+   10_DOCS/THIRD_PARTY.md). Served by the dashboard itself; nothing is fetched from the internet.
+   v1.1.28 (D137): CJ's Drabsnarg brand type: Inter 400/600 for reading text, IBM Plex Mono 500 for anything technical,
+   Big Shoulders Display 700/900 for page and panel titles only, Big Shoulders Stencil Display at 20 px or more only
+   (v1.1.29, D140: status tags are Inter 600). v1.1.29 (D140 fix D, audit LOW): the old site font's @font-face is
+   removed; its file and licence stay vendored under fonts/ but nothing declares or loads it. */
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-wght.ttf") format("truetype");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Big Shoulders Display"; src: url("/fonts/BigShouldersDisplay-wght.ttf") format("truetype");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Big Shoulders Stencil Display"; src: url("/fonts/BigShouldersStencilDisplay-wght.ttf") format("truetype");
+  font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-Medium.ttf") format("truetype");
+  font-weight: 500; font-style: normal; font-display: swap; }

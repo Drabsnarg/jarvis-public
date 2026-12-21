@@ -1,0 +1,258 @@
+{
+  "format": 2,
+  "note": "The only services and jobs Jarvis may run (D21, D25 #7). An entry is CJ-approved by being committed; Jarvis never writes this file (D23). Each service approves whole package trees: sha256 is registry.tree_pin over every .py and .pyd file in its packages (audit S3-1). Design: 10_DOCS/STEP3_DESIGN.md, STEP4_DESIGN.md.",
+  "services": {
+    "aitools-watcher": {
+      "module": "jarvis_services.aitools_watcher",
+      "args": [
+        "--root",
+        "T:\\010_AITOOLS",
+        "--interval",
+        "300",
+        "--mount-poll",
+        "30"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_gui",
+        "jarvis_services"
+      ],
+      "sha256": "b53fbba53ed15f9289986683d55e61a4bdefa8bdfc792ed0a7c5743db109ac68",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [
+        "watcher"
+      ],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": true,
+      "description": "Watches the AITOOLS projects without changing them and keeps a short summary in Jarvis's own data folder on C:."
+    },
+    "dashboard": {
+      "module": "jarvis_services.dashboard",
+      "args": [
+        "--port",
+        "8765",
+        "--root",
+        "T:\\010_AITOOLS"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_gui",
+        "jarvis_services",
+        "psutil"
+      ],
+      "sha256": "828f38e386bde89b6dddb4e72a6d0918570c2c40f19bde8ccff28eba80f02e5d",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": true,
+      "optional": true,
+      "description": "The dashboard on this PC only (127.0.0.1:8765). Never required: Jarvis runs the same without it, and a failure here is only a warning."
+    },
+    "acceptance-fixture": {
+      "module": "jarvis_services.acceptance_fixture",
+      "args": [
+        "--beat",
+        "10"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [
+        "acceptance"
+      ],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": false,
+      "description": "A test helper for your go-live check: it only writes a heartbeat file, and runs only when you start it with the acceptance commands."
+    },
+    "prospecting-manager": {
+      "module": "jarvis_services.prospecting_manager",
+      "args": [],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [
+        "prospecting"
+      ],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": false,
+      "description": "Runs the website prospecting team: hands out the search and sample work, keeps both helpers working, and puts everything in your approval queue. Off until you switch the team on; it never sends anything."
+    },
+    "site-finder": {
+      "module": "jarvis_services.site_finder",
+      "args": [
+        "--source",
+        "none"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "prospecting-manager",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": false,
+      "description": "Looks for local businesses with weak websites in the areas and kinds of business you choose, and says why each one looks weak. No web search is switched on yet."
+    },
+    "sample-maker": {
+      "module": "jarvis_services.sample_maker",
+      "args": [
+        "--renderer",
+        "none"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "prospecting-manager",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [
+        "prospecting"
+      ],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": false,
+      "description": "Builds a better one-page sample site and a draft note for each flagged business, and puts them in your approval queue. It never sends anything."
+    },
+    "research-agent": {
+      "module": "jarvis_services.research_agent",
+      "args": [],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "restart": "never",
+      "max_restarts": 0,
+      "window_s": 3600,
+      "autostart": false,
+      "description": "On demand only: writes a short money-making research brief on a topic you give it and puts it in your approval queue as an idea. It never acts, buys, posts or contacts anyone."
+    },
+    "searxng": {
+      "module": "jarvis_services.searxng",
+      "args": [
+        "--port",
+        "8891"
+      ],
+      "packages": [
+        "jarvis_engine",
+        "jarvis_services"
+      ],
+      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "parent": "jarvis",
+      "data_class": "public",
+      "cap_per_day": 0,
+      "fs_write": [
+        "searxng"
+      ],
+      "restart": "always",
+      "max_restarts": 5,
+      "window_s": 3600,
+      "autostart": true,
+      "optional": true,
+      "description": "Jarvis's own web search (SearXNG, AGPL-3.0) on this PC only, 127.0.0.1:8891, for the Research Desk and research agents. Install it with 30_SCRIPTS/install-searxng.ps1; until then it waits and says so. Never required: a failure is only a warning."
+    }
+  },
+  "jobs": {
+    "self-check": {
+      "function": "selfcheck",
+      "every_s": 300,
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "runs_while_paused": true,
+      "effects": "none",
+      "missed": "run_once",
+      "description": "Checks every five minutes that Jarvis's main loop, its database and its alert path are healthy."
+    },
+    "alert-dispatch": {
+      "function": "alert_dispatch",
+      "every_s": 30,
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "runs_while_paused": false,
+      "effects": "alerts",
+      "missed": "run_once",
+      "description": "Every 30 seconds sends any new alert to your own email and phone; nothing is sent while Jarvis is paused."
+    },
+    "heartbeat": {
+      "function": "heartbeat",
+      "every_s": 300,
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "runs_while_paused": true,
+      "effects": "heartbeat",
+      "missed": "run_once",
+      "description": "Every five minutes tells the outside watchdog that Jarvis is healthy (or paused); it stays silent when the health check fails, so the watchdog warns you."
+    },
+    "digest": {
+      "function": "digest",
+      "daily": "05:30",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "runs_while_paused": false,
+      "effects": "alerts",
+      "missed": "run_once",
+      "description": "Every morning at 7:00 emails you a plain summary: your projects, what needs you, and how Jarvis is doing."
+    },
+    "backup": {
+      "function": "backup",
+      "daily": "02:00",
+      "parent": "jarvis",
+      "data_class": "sensitive",
+      "cap_per_day": 0,
+      "fs_write": [],
+      "runs_while_paused": false,
+      "effects": "local",
+      "missed": "run_once",
+      "description": "Every night at 2:00 makes an encrypted copy of Jarvis's database and settings that only your key opens, and keeps the last 14 (D30)."
+    }
+  },
+  "tools": {
+    "backup-crypto": {
+      "script": "jarvis_engine/backup_crypto.ps1",
+      "sha256": "bc387b87288c92ee3bb7dc47c66d43349b2a1ca5272d909786532e517b68ebf3",
+      "description": "Encrypts and checks the nightly backup (AES-256 with a check code); run only by the backup job through the fixed launcher (D30)."
+    }
+  }
+}

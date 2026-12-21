@@ -1,0 +1,84 @@
+/* D45: the sphere's stage, its labels, tooltip, legend and edit bar. Colours from the tokens only.
+   A109: labels on a backing plate below their node (13px and up), legible counts, a count badge and
+   chevron on every group, a tooltip with status and the last event, a legend whose marks match the
+   orbs and the four event colours. */
+.sphere-stage { position: fixed; inset: 0; z-index: 1; overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 55% 45%, rgba(61, 240, 160, 0.06), transparent 70%),
+              radial-gradient(ellipse 120% 90% at 50% 120%, rgba(22, 59, 53, 0.55), transparent 60%), var(--bg); }
+:root[data-theme="light"] .sphere-stage {
+  background: radial-gradient(ellipse 70% 60% at 55% 45%, rgba(14, 159, 98, 0.08), transparent 70%),
+              radial-gradient(ellipse 120% 90% at 50% 120%, rgba(168, 216, 192, 0.22), transparent 60%), var(--bg); }
+.sphere-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 55% 50%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 55% 50%, #000 30%, transparent 75%); }
+.sphere-canvas { position: absolute; inset: 0; }
+.sphere-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.sphere-canvas canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.sphere-labels { position: absolute; inset: 0; pointer-events: none; }
+/* A109C (P34-05): the keyboard focus on one part, and the words said to a screen reader */
+.s-kfocus { position: absolute; left: 0; top: 0; border-radius: 50%; border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 14px var(--accent); pointer-events: none; }
+.s-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.s-label { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: flex; flex-direction: column; align-items: center;
+  gap: 1px; white-space: nowrap; padding: 3px 9px 4px; border-radius: var(--r-sm); background: var(--plate);
+  border: 1px solid var(--plate-border); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  font: 600 13px/1.3 var(--font); color: var(--text); letter-spacing: 0.005em; will-change: transform, opacity; }
+.s-label .s-name { display: inline-flex; align-items: center; gap: 6px; }
+.s-label .s-sub { font: 500 11.5px/1.3 var(--font); color: var(--muted); }
+.s-label .s-sub:empty { display: none; }
+.s-label.s-group .s-name { font-size: 14px; letter-spacing: -0.005em; }
+.s-label.s-root { padding: 4px 12px 5px; border-color: var(--border-accent); }
+.s-label.s-root .s-name { font-size: 15.5px; letter-spacing: .05em; color: var(--accent); }
+.s-label.ls-off .s-name, .s-label.ls-unmounted .s-name { color: var(--muted); }
+.s-label.ls-failed { border-color: color-mix(in srgb, var(--st-failed) 55%, transparent); }
+.s-label.ls-failed .s-name { color: var(--red); }
+.s-label.ls-paused .s-name { color: var(--amber); }
+.s-chev { width: 6px; height: 6px; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor;
+  transform: translateY(-2px) rotate(45deg); opacity: .8; flex: none; }
+.s-chev.s-open { transform: translateY(2px) rotate(225deg); }
+.s-badge { position: absolute; left: 0; top: 0; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
+  font: 700 10.5px/18px var(--font); text-align: center; color: var(--on-accent); background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg), 0 2px 8px rgba(0, 0, 0, .35); will-change: transform; }
+.s-badge.sb-failed { background: var(--st-failed); color: var(--on-failed); }
+.s-badge.sb-paused { background: var(--st-paused); color: var(--on-send); }
+.s-badge.sb-off, .s-badge.sb-unmounted { background: var(--grey); color: var(--text); }
+
+.sphere-tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
+  padding: 9px 12px; border-radius: var(--r-md); font: 500 12px/1.4 var(--font); color: var(--muted); min-width: 160px;
+  background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--depth); }
+.sphere-tip strong { font: 650 13.5px var(--font); color: var(--text); }
+.sphere-tip .tip-state { color: var(--text); }
+.sphere-tip .ts-running, .sphere-tip .ts-idle { color: var(--accent); }
+.sphere-tip .ts-paused { color: var(--amber); }
+.sphere-tip .ts-failed { color: var(--red); }
+.sphere-tip .tip-when { font: 500 11.5px var(--mono); color: var(--muted); }
+.sphere-tip .tip-how { font-size: 11.5px; color: var(--faint); }
+
+.sphere-bar { position: absolute; z-index: 4; right: 22px; top: 82px; display: flex; gap: 8px; align-items: center; }
+.sphere-note { position: absolute; z-index: 4; left: 50%; bottom: 96px; transform: translateX(-50%); font: 500 12px var(--font);
+  color: var(--muted); pointer-events: none; text-align: center; }
+.sphere-legend { position: absolute; z-index: 4; right: 22px; bottom: 22px; display: flex; flex-direction: column; gap: 7px;
+  max-width: 640px; padding: 10px 16px; }
+.sphere-legend .lgd-row { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end; align-items: center; }
+.sphere-legend .lgd { display: inline-flex; align-items: center; gap: 7px; font: 500 11.5px var(--font); color: var(--muted); }
+.sphere-legend .lgd-head { color: var(--faint); }
+.sphere-legend .lg-orb { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-sizing: border-box; flex: none; }
+.sphere-legend .lg-st-running { background: var(--accent); border: 1.5px solid var(--accent); box-shadow: 0 0 0 2px var(--accent-bg), 0 0 10px var(--st-running); }
+.sphere-legend .lg-st-idle { background: color-mix(in srgb, var(--accent) 28%, var(--bg)); border: 1.5px solid var(--accent); }
+.sphere-legend .lg-st-off { background: color-mix(in srgb, var(--grey) 30%, var(--bg)); border: 1.5px solid var(--grey); }
+.sphere-legend .lg-st-paused { background: var(--amber); border: 1.5px solid var(--amber); box-shadow: 0 0 7px color-mix(in srgb, var(--st-paused) 55%, transparent); }
+.sphere-legend .lg-st-failed { background: var(--red); border: 1.5px solid var(--red); box-shadow: 0 0 10px var(--red); }
+.sphere-legend .lg-st-unmounted { background: transparent; border: 1.5px dashed var(--faint); }
+.sphere-legend .lg-ev { position: relative; width: 20px; height: 3px; border-radius: 2px; display: inline-block; flex: none;
+  background: linear-gradient(90deg, transparent, var(--evc)); }
+.sphere-legend .lg-ev::after { content: ""; position: absolute; right: -2px; top: -2.5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--evc); box-shadow: 0 0 8px var(--evc); }
+.lg-ev-alert { --evc: var(--ev-alert); } .lg-ev-heartbeat { --evc: var(--ev-heartbeat); }
+.lg-ev-data { --evc: var(--ev-data); } .lg-ev-ai { --evc: var(--ev-ai); }
+.sphere-stage.s-editing::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+@media (prefers-reduced-motion: reduce) { .s-label, .s-badge { will-change: auto; } .sphere-legend .lg-ev::after { box-shadow: none; } }
+@media (max-width: 760px) { .sphere-legend { left: 12px; right: 12px; max-width: none; } .sphere-legend .lgd-row { justify-content: flex-start; }
+  .sphere-bar { right: 12px; } }

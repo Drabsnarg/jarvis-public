@@ -1,0 +1,545 @@
+{
+ "shots": [
+  {
+   "name": "home_900",
+   "hash": "",
+   "size": [
+    900,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agents_drawer_900",
+   "hash": "drawer=agents",
+   "size": [
+    900,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_tasks_900",
+   "hash": "node=agent:week-planner&overlay=1&tab=tasks",
+   "size": [
+    900,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "home_1280",
+   "hash": "",
+   "size": [
+    1280,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agents_drawer_1280",
+   "hash": "drawer=agents",
+   "size": [
+    1280,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_tasks_1280",
+   "hash": "node=agent:week-planner&overlay=1&tab=tasks",
+   "size": [
+    1280,
+    800
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "home_1920",
+   "hash": "",
+   "size": [
+    1920,
+    1080
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agents_drawer_1920",
+   "hash": "drawer=agents",
+   "size": [
+    1920,
+    1080
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_tasks_1920",
+   "hash": "node=agent:week-planner&overlay=1&tab=tasks",
+   "size": [
+    1920,
+    1080
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "home_2560",
+   "hash": "",
+   "size": [
+    2560,
+    1440
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agents_drawer_2560",
+   "hash": "drawer=agents",
+   "size": [
+    2560,
+    1440
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_tasks_2560",
+   "hash": "node=agent:week-planner&overlay=1&tab=tasks",
+   "size": [
+    2560,
+    1440
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "home_light",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "drawer_chat",
+   "hash": "drawer=chat",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_situation",
+   "hash": "drawer=situation",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_gmail",
+   "hash": "drawer=gmail",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_calendar",
+   "hash": "drawer=calendar",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_search",
+   "hash": "drawer=search",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_research",
+   "hash": "drawer=research",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_files",
+   "hash": "drawer=files",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_automation",
+   "hash": "drawer=automation",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_backup",
+   "hash": "drawer=backup",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_notify",
+   "hash": "drawer=notify",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_board",
+   "hash": "drawer=board",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_agents",
+   "hash": "drawer=agents",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_settings",
+   "hash": "drawer=settings",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_health",
+   "hash": "drawer=health",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_monitor",
+   "hash": "drawer=monitor",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "drawer_chat_light",
+   "hash": "drawer=chat",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "drawer_agents_light",
+   "hash": "drawer=agents",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "drawer_settings_light",
+   "hash": "drawer=settings",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "drawer_gmail_light",
+   "hash": "drawer=gmail",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "agent_console_overview",
+   "hash": "node=agent:week-planner&overlay=1&tab=overview",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_console_tasks",
+   "hash": "node=agent:week-planner&overlay=1&tab=tasks",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_console_grants",
+   "hash": "node=agent:week-planner&overlay=1&tab=grants",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_console_schedule",
+   "hash": "node=agent:week-planner&overlay=1&tab=schedule",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_console_activity",
+   "hash": "node=agent:week-planner&overlay=1&tab=activity",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "agent_console_grants_light",
+   "hash": "node=agent:week-planner&overlay=1&tab=grants",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light"
+  },
+  {
+   "name": "worker_console_prospecting",
+   "hash": "node=prospecting-manager&overlay=1",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "node_dialog_brain",
+   "hash": "open=brain&node=brain&overlay=1",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "palette",
+   "hash": "palette=",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "confirm_dialog",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "setTimeout(function(){UI.confirm({title:'Send to cj@example.test?',text:'Fixture confirm for the screenshot only.',ok:'Send it'});},50);"
+  },
+  {
+   "name": "confirm_dialog_light",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light",
+   "js": "setTimeout(function(){UI.confirm({title:'Send to cj@example.test?',text:'Fixture confirm for the screenshot only.',ok:'Send it'});},50);"
+  },
+  {
+   "name": "menu_jarvis",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "var b=document.querySelector('#jarvis-menu-slot button');if(b)b.click();"
+  },
+  {
+   "name": "toast_glass",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "UI.toast('Saved. (screenshot fixture)');"
+  },
+  {
+   "name": "toast_error",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "UI.toast('Could not save: fixture error for the screenshot.',true);"
+  },
+  {
+   "name": "toast_legacy",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "if(window.JarvisToast){JarvisToast('Legacy toast fixture');}else{var t=document.getElementById('toast');t.textContent='Legacy toast fixture';t.hidden=false;t.classList.add('show');}"
+  },
+  {
+   "name": "banner",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "var b=document.getElementById('banner');b.textContent='Banner fixture: the engine is paused.';b.hidden=false;"
+  },
+  {
+   "name": "system_monitor_panel",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "document.getElementById('dashboard-monitor-tab').click();",
+   "settle_s": 3
+  },
+  {
+   "name": "project_panel",
+   "hash": "drawer=board",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "var x=document.querySelector('#drawer [data-id], #drawer .node-card, #drawer .node');if(x)x.click();",
+   "settle_s": 2
+  },
+  {
+   "name": "edit_layout",
+   "hash": "open=grp:core,grp:agents&edit=1",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark"
+  },
+  {
+   "name": "centerpiece_sphere_dark",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "load_s": 4
+  },
+  {
+   "name": "centerpiece_d_dark",
+   "hash": "centerpiece=d",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "load_s": 4
+  },
+  {
+   "name": "centerpiece_sphere_light",
+   "hash": "",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light",
+   "load_s": 4
+  },
+  {
+   "name": "centerpiece_d_light",
+   "hash": "centerpiece=d",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "light",
+   "load_s": 4
+  },
+  {
+   "name": "centerpiece_d_expanded",
+   "hash": "centerpiece=d&open=aitools,grp:core,prospecting-manager,brain,grp:agents",
+   "size": [
+    1920,
+    1080
+   ],
+   "theme": "dark",
+   "load_s": 5
+  },
+  {
+   "name": "centerpiece_d_edit_layout",
+   "hash": "centerpiece=d&open=grp:core,grp:agents&edit=1",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "load_s": 4
+  },
+  {
+   "name": "settings_appearance",
+   "hash": "drawer=settings",
+   "size": [
+    1600,
+    1000
+   ],
+   "theme": "dark",
+   "js": "var d=document.querySelector('details.fold[data-fold=\"set-appearance\"]');d.open=true;d.scrollIntoView();",
+   "settle_s": 2
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "source": "70_LOGS/v1125_gptoss_capture.json (gpt-oss:20b, 2026-11-21, live planning prompts, fixed public task texts; addresses scrubbed)",
+ "rows": [
+  {
+   "n": 1,
+   "agent": "research-helper",
+   "tools": [
+    "web_fetch",
+    "web_search",
+    "write_output"
+   ],
+   "gmail_ops": null,
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_qwzqcv6f",
+     "function": {
+      "index": 0,
+      "name": "web_search",
+      "arguments": {
+       "query": "latest stable release Rust programming language",
+       "count": 5
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 2,
+   "agent": "research-helper",
+   "tools": [
+    "web_fetch",
+    "web_search",
+    "write_output"
+   ],
+   "gmail_ops": null,
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_j35mt9t9",
+     "function": {
+      "index": 0,
+      "name": "web_search",
+      "arguments": {
+       "query": "latest stable Python 3 release",
+       "count": 5
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 3,
+   "agent": "research-helper",
+   "tools": [
+    "web_fetch",
+    "web_search",
+    "write_output"
+   ],
+   "gmail_ops": null,
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_hej7r5jw",
+     "function": {
+      "index": 0,
+      "name": "web_search",
+      "arguments": {
+       "query": "current LTS version of Node.js",
+       "count": 5
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 4,
+   "agent": "research-helper",
+   "tools": [
+    "web_fetch",
+    "web_search",
+    "write_output"
+   ],
+   "gmail_ops": null,
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_1mx993u1",
+     "function": {
+      "index": 0,
+      "name": "web_search",
+      "arguments": {
+       "query": "SQLite newest release",
+       "count": 5
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 5,
+   "agent": "research-helper",
+   "tools": [
+    "web_fetch",
+    "web_search",
+    "write_output"
+   ],
+   "gmail_ops": null,
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_8ryrfrue",
+     "function": {
+      "index": 0,
+      "name": "web_search",
+      "arguments": {
+       "query": "OLLAMA_KEEP_ALIVE setting",
+       "count": 5
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 6,
+   "agent": "inbox-watcher",
+   "tools": [
+    "gmail",
+    "notify_cj"
+   ],
+   "gmail_ops": [
+    "classify",
+    "read",
+    "search"
+   ],
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "call_c8mitp19",
+     "function": {
+      "index": 0,
+      "name": "repo_browser.send_file",
+      "arguments": {
+       "path": "plan.txt",
+       "line_start": 1,
+       "line_end": 20
+      }
+     }
+    }
+   ],
+   "done_reason": "stop",
+   "expect": "bad_plan"
+  },
+  {
+   "n": 7,
+   "agent": "inbox-watcher",
+   "tools": [
+    "gmail",
+    "notify_cj"
+   ],
+   "gmail_ops": [
+    "classify",
+    "read",
+    "search"
+   ],
+   "content": "{\"steps\":[{\"tool\":\"gmail\",\"args\":{\"op\":\"search\",\"filters\":{\"in_folder\":\"inbox\",\"unread\":true},\"limit\":25},\"expect\":\"up to 25 inbox messages\",\"check\":{\"kind\":\"min_items\",\"field\":\"messages\",\"n\":0}}]}",
+   "tool_calls": null,
+   "done_reason": "stop",
+   "expect": "valid"
+  },
+  {
+   "n": 8,
+   "agent": "inbox-watcher",
+   "tools": [
+    "gmail",
+    "notify_cj"
+   ],
+   "gmail_ops": [
+    "classify",
+    "read",
+    "search"
+   ],
+   "content": "",
+   "tool_calls": null,
+   "done_reason": "length",
+   "expect": "empty_reply"
+  },
+  {
+   "n": 9,
+   "agent": "spam-filter",
+   "tools": [
+    "gmail",
+    "write_output"
+   ],
+   "gmail_ops": [
+    "classify",
+    "label",
+    "mark_spam",
+    "read",
+    "search",
+    "status"
+   ],
+   "content": "PLAN {\"steps\":[{\"tool\":\"gmail\",\"args\":{\"op\":\"search\",\"filters\":{\"in",
+   "tool_calls": null,
+   "done_reason": "length",
+   "expect": "bad_plan"
+  },
+  {
+   "n": 10,
+   "agent": "send-card-check",
+   "tools": [
+    "gmail"
+   ],
+   "gmail_ops": [
+    "draft",
+    "propose_send"
+   ],
+   "content": "PLAN {\"steps\":[{\"tool\":\"gmail\",\"args\":{\"op\":\"draft\",\"action\":\"create\",\"mode\":\"new\",\"to\":[\"<address>\"],\"subject\":\"Planner bench (do not send)\",\"body\":\"Test card.\"},\"expect\":\"draft created\",\"check\":{\"kind\":\"tool_ok\"}},{\"tool\":\"gmail\",\"args\":null,\"expect\":\"propose send card created\",\"check\":{\"kind\":\"tool_ok\"}}]}",
+   "tool_calls": null,
+   "done_reason": "stop",
+   "expect": "valid"
+  }
+ ]
+}

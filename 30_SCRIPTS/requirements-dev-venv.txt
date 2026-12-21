@@ -1,0 +1,6 @@
+# Jarvis dev venv (D25 #1): C:\JarvisDev\venv, never on T:. Installed by setup-dev-venv.ps1 with
+# --no-deps --no-cache-dir, so only these exact versions arrive. Hashes are not pinned yet (they
+# could not be fetched offline; Needs CJ decision). openpyxl's only dependency is et-xmlfile.
+openpyxl==3.1.5
+et-xmlfile==1.1.0
+python-dotenv==1.0.1

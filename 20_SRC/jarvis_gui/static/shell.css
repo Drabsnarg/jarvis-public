@@ -1,0 +1,113 @@
+/* D46: the page's frame in glass: a floating top bar, the side-tab rail and the drawer over the
+   sphere, with generous spacing. Loaded last, so it sets the frame for the older modules too. */
+body.app { overflow: hidden; font-size: var(--ui-text); line-height: 1.55; }
+body.app .topbar { position: fixed; inset: 14px 18px auto calc(var(--rail-w) + 30px); height: 54px; z-index: 30; display: flex;
+  align-items: center; gap: 22px; padding: 0 12px 0 18px; border-radius: 14px; }
+body.app .topbar.g-panel { background: var(--glass); border: 1px solid var(--glass-border); }
+body.app .brand-name { font-size: 17px; letter-spacing: .08em; }
+body.app .topbar-status { margin-left: auto; gap: 14px; }
+body.app .topbar-status .meta { font: 500 0.875rem var(--font); color: var(--muted); }
+body.app .pill { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 5px 12px 5px 10px;
+  font: 600 12px var(--font); letter-spacing: 0; border: 1px solid var(--glass-border); background: var(--glass-hi); }
+body.app .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+body.app .palette-open { color: var(--muted); }
+body.app .topbar-actions { gap: 6px; }
+
+body.app .rail { top: 14px; left: 14px; bottom: 14px; width: var(--rail-w); border-radius: 16px; padding: 14px 8px; gap: 4px; overflow-y: auto;
+  background: var(--glass); border: 1px solid var(--glass-border); }
+body.app .rail-btn { min-height: var(--ui-hit); padding: 9px 6px; border-radius: 10px; gap: 4px; transition: color .2s, background .2s, box-shadow .2s; }
+/* A109: an icon and one short word per side tab; the open one is lit with a bar at its edge */
+.rail-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+body.app .rail-btn[aria-expanded="true"]::before { content: ""; position: absolute; left: -8px; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+body.app .rail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.app .rail-btn:hover { background: var(--glass-hi); border-color: transparent; color: var(--text); }
+body.app .rail-btn:disabled { color: var(--muted); opacity: .65; cursor: not-allowed; box-shadow: none; }
+body.app .rail-btn[aria-expanded="false"]:active { background: var(--glass-hi); border-color: var(--border-hover); }
+body.app .rail-btn[aria-expanded="true"] { background: var(--accent-bg); border-color: var(--border-accent); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent); }
+body.app .rail-label { font: 600 var(--ui-support)/1.25 var(--font); text-align: center; white-space: normal; overflow-wrap: normal; }
+body.app .rail-badge { top: 3px; right: 9px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px;
+  font: 700 10.5px/18px var(--font); box-shadow: 0 0 0 2px var(--glass-strong); }
+body.app .rail-btn[data-state="warning"], body.app .rail-btn[data-state="disconnected"] { color: var(--amber); }
+body.app .rail-num { font: 500 9px var(--mono); }
+
+body.app .drawer { top: calc(82px + var(--phone-bar-h, 0px)); left: calc(var(--rail-w) + 30px); bottom: 14px; width: min(var(--drawer-w), calc(100vw - var(--rail-w) - 48px));
+  border-radius: 16px; padding: 0 22px 32px; background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--depth); }
+body.app .drawer-head { background: transparent; padding: 18px 0 14px; border-bottom: 1px solid var(--glass-border); margin-bottom: 6px;
+  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
+body.app .fold { border-bottom: 1px solid var(--glass-border); padding: 6px 0; }
+body.app .fold > summary.fold-head { font: 600 0.9375rem var(--font); padding: 12px 0; }
+body.app .settings-card { padding: 4px 0 14px; display: flex; flex-direction: column; gap: 12px; }
+body.app .muted, body.app .g-muted, body.app .why, body.app .fold-empty,
+body.app .settings-card label, body.app .choice, body.app .status {
+  font-size: var(--ui-support); line-height: 1.5; }
+body.app .settings-card input, body.app .settings-card select, body.app .settings-card textarea,
+body.app .g-input, body.app .g-select { font-size: var(--ui-control); min-height: var(--ui-hit); }
+body.app .g-btn, body.app .btn, body.app .choice, body.app .tab { font-size: var(--ui-control); min-height: var(--ui-hit); }
+body.app .settings-card .why, body.app .settings-card .g-faint { color: var(--muted); }
+body.app .settings-card details > summary { min-height: var(--ui-hit); display: flex; align-items: center; cursor: pointer; color: var(--text); }
+body.app .settings-advanced { margin-top: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+body.app .settings-advanced > summary { font-weight: 700; }
+body.app .appearance-choice { display: grid; gap: 6px; margin: 10px 0; }
+body.app .appearance-choice select { width: 100%; }
+body.app .sphere-bar { top: calc(84px + var(--phone-bar-h, 0px)); }
+/* design review r2 M-new-1: every fixed panel the phone banner could cover starts below it (its X stays pressable) */
+body.app #dashboard-monitor { top: calc(100px + var(--phone-bar-h, 0px)); }
+body.app > .banner { top: calc(var(--top-h) + 8px + var(--phone-bar-h, 0px)); }
+body.app.drawer-open .sphere-legend { opacity: .55; }
+
+/* the project panel (app.js) and the older cards, in the same glass */
+body.app .panel { border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--depth);
+  top: 82px; bottom: 14px; right: 18px; }
+body.app .scrim { background: var(--scrim); }
+body.app .toast { border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--glass-border); }
+body.app .node, body.app .card, body.app .jarvis-box > * { border-radius: 10px; }
+
+/* the Board's "everything" list */
+.board-nodes { display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
+.board-group h4 { margin: 0 0 4px; font: 600 13px var(--font); display: flex; gap: 10px; align-items: center; }
+.board-group h4 { font-size: 0.875rem; }
+.board-group .g-list > li { padding: 8px 2px; }
+/* Jarvis Chat */
+.chat { display: flex; flex-direction: column; gap: 12px; padding: 10px 0 6px; height: calc(100vh - 190px); }
+.chat-note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 0.875rem; color: var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); background: var(--amber-bg); }
+.chat-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.chat-msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--glass-border); }
+.chat-msg .chat-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--ui-text); line-height: 1.55; }
+.chat-msg .chat-when { display: block; margin-top: 4px; font: 500 var(--ui-support) var(--font); color: var(--muted); }
+.chat-me { align-self: flex-end; background: var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-bottom-right-radius: 4px; }
+.chat-jarvis { align-self: flex-start; background: var(--glass-hi); border-bottom-left-radius: 4px; }
+.chat-off .chat-text { color: var(--amber); }
+.chat-draft { margin-top: 10px; }
+.chat-input { min-height: 74px; }
+.chat-thinking { display: flex; align-items: center; gap: 10px; font: 500 12.5px var(--font); color: var(--muted); }
+.chat-live { border-style: dashed; }
+.chat-thought { margin-top: 8px; font-size: 12px; color: var(--faint); }
+.chat-thought summary { cursor: pointer; }
+.chat-compose { justify-content: flex-end; }
+.chat-thinking { margin: 0; }
+/* Health */
+.health-tab { display: flex; flex-direction: column; gap: 14px; padding: 8px 0 14px; }
+.health-big { display: flex; align-items: center; gap: 12px; font: 600 16px var(--font); }
+.agents-tab { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 14px; }
+
+@media (max-width: 760px) {
+  :root, :root[data-density="large"] { --rail-w: 58px; }
+  body.app .topbar { left: 14px; top: auto; bottom: 14px; }
+  body.app .rail { bottom: auto; height: auto; flex-direction: row; width: auto; right: 14px; overflow-x: auto; }
+  body.app .drawer { left: 14px; top: calc(94px + var(--phone-bar-h, 0px)); width: auto; right: 14px; bottom: 84px; }
+}
+/* v1.1.42 design review M2 (D169): the phone banner (private_access.SESSION_SCRIPT) is its own fixed glass layer above the
+   rail (25), the top bar (30) and the drawer (24), below dialogs (60+). The script sets --phone-bar-h to its height, so the
+   drawer and the sphere's buttons start below it. r2 M-new-2: one row (status, Forget now, the Phone menu), about 48 px. */
+body.app > [data-phone-bar] { position: fixed; z-index: 40; top: 82px; left: calc(var(--rail-w) + 30px); right: 18px; padding: 8px 12px;
+  display: flex; align-items: center; gap: 6px; font-size: var(--ui-support); line-height: 1.4; }
+body.app > [data-phone-bar] > span:not(.g-menu-wrap) { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.app > [data-phone-bar] .g-btn { min-height: 32px; white-space: nowrap; }
+@media (max-width: 760px) { body.app > [data-phone-bar] { top: 94px; left: 14px; right: 14px; } }
+/* v1.1.42 design review M3: Control Center rows wrap, so Turn on / Turn off / Undo stay inside the drawer */
+body.app #control-center-panel .calls-table td, body.app #control-center-panel .calls-table th { white-space: normal; overflow-wrap: break-word; }
+body.app #control-center-panel .calls-table.acc-held td { overflow-wrap: anywhere; }  /* long unbroken addresses and subjects */
+body.app #control-center-panel .calls-table td .g-btn, body.app #control-center-panel .calls-table td .g-chip { white-space: nowrap; overflow-wrap: normal; }

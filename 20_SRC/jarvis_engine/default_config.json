@@ -1,0 +1,67 @@
+{
+  "format": "jarvis-engine-config/1",
+  "note": "Shipped default (D25). Everything is off: every cloud provider disabled with cap 0; the Claude and Codex subscription lanes (v1.1.23, D121) are enabled with cap 0 and serve nothing until CJ sets a runtime cap (default 0), the example lane and the root agent sensitive, spending $0 until v1. With this config every call is refused before any provider is reached. Base URLs and model names are UNVERIFIED (no network was used); check them and each provider's data terms before enabling anything.",
+  "spend_policy": {"max_usd": 0, "until": "v1"},
+  "permissions_profile": "live",
+  "providers": {
+    "groq": {"kind": "free_cloud", "model": "llama-3.1-8b-instant", "enabled": false, "needs_key": true,
+             "base_url": "https://api.groq.com/openai/v1", "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0},
+    "cerebras": {"kind": "free_cloud", "model": "llama3.1-8b", "enabled": false, "needs_key": true,
+                 "base_url": "https://api.cerebras.ai/v1", "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0},
+    "openrouter": {"kind": "free_cloud", "model": "meta-llama/llama-3.1-8b-instruct:free", "enabled": false, "needs_key": true,
+                   "base_url": "https://openrouter.ai/api/v1", "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0},
+    "ollama": {"kind": "local", "model": "llama3.1:8b", "enabled": true, "needs_key": false,
+               "base_url": "http://127.0.0.1:11434", "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0,
+               "timeout_s": 120,
+               "note": "D34: a local Ollama server on this PC only. enabled=true only means CJ MAY switch it on; it runs only after jarvis local on (off by default). No cap applies to local calls (CJ's choice). The model name is a placeholder for CJ to set (UNVERIFIED)."},
+    "claude": {"kind": "claude", "model": "claude-cli-subscription", "enabled": true, "needs_key": false,
+               "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0, "timeout_s": 180,
+               "note": "v1.1.23 (D121): claude -p on CJ's signed-in Claude subscription (never an API key), every CLI tool off, in an empty temporary folder. Its ONLY switch is CJ's runtime cap (jarvis brain claude-cap N; stored in the DB, default 0 = off). Never for mail-tainted content; query privacy by origin; falls back along the chain, never to a paid API. The program path is CJ's runtime setting (jarvis brain lane-exe claude <full path to claude.exe>)."},
+    "codex": {"kind": "codex", "model": "codex-cli-chatgpt", "enabled": true, "needs_key": false,
+              "price_in_per_mtok": 0, "price_out_per_mtok": 0, "cap_per_day": 0, "timeout_s": 180,
+              "note": "v1.1.23 (D121): codex exec on CJ's ChatGPT sign-in (an OpenAI API key is refused), read-only sandbox, every tool feature off, in an empty temporary folder. Its ONLY switch is CJ's runtime cap (jarvis brain codex-cap N; default 0 = off). Same lane rules as Claude. Program path: jarvis brain lane-exe codex <full path to the native codex.exe>."}
+  },
+  "lanes": {
+    "general": {"data_class": "sensitive", "chain": ["ollama", "claude", "codex"], "enabled": false, "cap_per_day": 0,
+                "note": "Example lane. Sensitive: local first, then Claude, never a free cloud service (D8, D25 #3, D34)."},
+    "research": {"data_class": "public", "chain": ["ollama", "groq", "cerebras", "openrouter", "claude", "codex"], "enabled": false, "cap_per_day": 0,
+                 "note": "D33 part 9: the on-demand money-research agent (public topics only). Local first once CJ switches it on (D34). Off with cap 0."},
+    "agents": {"data_class": "sensitive", "chain": ["ollama", "claude", "codex"], "enabled": true, "cap_per_day": 0,
+               "note": "D44/D48: CJ's own agents with the sensitive data class (the default): local first, never free cloud. D101 (2026-11-14, revises D94): qwen3:8b for everything, no cloud provider, so this lane's cloud cap is 0 and mail never reaches a cloud model here. A local call has no cap (D34)."},
+    "agents_public": {"data_class": "public", "chain": ["ollama", "groq", "cerebras", "openrouter", "claude", "codex"], "enabled": true, "cap_per_day": 0,
+                      "note": "D44/D48: CJ's own agents marked public: local first. D101 (2026-11-14, revises D94): qwen3:8b for everything, no cloud provider: cloud cap 0."},
+    "chat": {"data_class": "sensitive", "chain": ["ollama", "claude", "codex"], "enabled": true, "cap_per_day": 0,
+             "note": "D48: Jarvis Chat. Jarvis's own data is private: local first, then Claude, never free cloud. On with a cloud cap of 0: only local AI can answer (CJ's local switch, off as shipped)."},
+    "prospecting": {"data_class": "public", "chain": ["groq", "cerebras", "openrouter", "ollama", "claude"], "enabled": false, "cap_per_day": 0,
+                    "note": "Step 5: the prospecting team's optional model step (public business websites only). Off with cap 0; the root agent is still sensitive, so even when on only Claude could serve it until CJ marks the root public."}
+  },
+  "agents": {
+    "jarvis": {"parent": null, "data_class": "sensitive", "cap_per_day": 0,
+               "note": "D101 (2026-11-14, revises D94): no cloud provider; the root's cloud cap is 0 again."}
+  },
+  "purposes": ["daily_digest", "summary", "test_probe", "sample_copy", "research_brief", "agent_run", "chat"],
+  "alerts": {
+    "note": "Step 4 (STEP4_DESIGN). Builder's defaults awaiting CJ's word: escalate every 15 minutes up to 8 times, 15-minute dedupe, legacy hourly fields retained for config compatibility; bounded aggregated delivery, quiet 23:00-05:30. Twilio stays off (no adapter is built). Secrets (address, app password, topic, watchdog URL) are in Credential Manager, never here.",
+    "quiet_hours": {"start": "23:00", "end": "05:30"},
+    "escalate_min": 15, "max_repeats": 8, "dedupe_min": 15,
+    "max_email_per_hour": 10, "max_push_per_hour": 20,
+    "twilio_enabled": false,
+    "ntfy_server": "https://ntfy.sh",
+    "smtp_host": "smtp.gmail.com", "smtp_port": 465,
+    "gui_url": "http://127.0.0.1:8765/"
+  },
+  "backup": {
+    "note": "D30: the nightly encrypted copy (02:00, the registry job 'backup') goes to local_dir and the newest 'keep' are kept. offsite_dir null = off; set it to a folder (never on the AITOOLS drive) to copy each encrypted file there too. The key is in Credential Manager (set-backup-key.ps1), never here.",
+    "local_dir": "C:\\JarvisBackup", "keep": 14, "offsite_dir": null
+  },
+  "outbound": {
+    "note": "D31: at most max_workers outbound connections at once (email, push, watchdog, digest and every cloud or Claude model call together; the local lane is outside it, D34; counted inside the one Jarvis process), counting ones that timed out until they really end. With all taken, sends wait in the queue. Still all taken after stuck_warn_min minutes: one WARN.",
+    "max_workers": 4, "stuck_warn_min": 5
+  },
+  "prospecting": {
+    "note": "Step 5 (STEP5_DESIGN): the website prospecting team, shipped DISABLED (jarvis team enable turns it on). areas and categories are empty until CJ chooses them, so nothing is searched. No search source, page fetch or screenshot renderer is wired in this round. Nothing is ever sent: everything waits in the approval queue.",
+    "areas": ["Queens, New York", "Brooklyn, New York"], "categories": ["Independent plumbers", "HVAC businesses"],
+    "search_every_h": 24, "max_results": 10, "weak_score": 3, "slow_ms": 3000, "old_years": 3,
+    "review_days": 7, "ai_step": true, "ai_retry_min": 60, "stuck_min": 10, "max_attempts": 3, "tick_s": 30
+  }
+}

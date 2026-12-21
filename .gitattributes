@@ -1,0 +1,9 @@
+# Vendored third-party files are kept byte for byte (their SHA-256 is in 10_DOCS/THIRD_PARTY.md).
+20_SRC/jarvis_gui/static/vendor/** -text
+20_SRC/jarvis_gui/static/fonts/** -text
+20_SRC/psutil/** -text
+20_SRC/psutil-7.2.2.dist-info/** -text
+20_SRC/jarvis_gui/static/brand/** -text
+
+# Git runs these with sh, which needs LF line ends.
+80_GUARDRAILS/githooks/* text eol=lf

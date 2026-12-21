@@ -1,0 +1,81 @@
+{
+  "format": "jarvis-project-about/1",
+  "note": "One or two sentences per project saying what it is for. Shown by the GUI (D26) when a project's RESUME.md has no ABOUT: field. An entry stays a draft until CJ sets confirmed to true.",
+  "projects": {
+    "00_SHARED": {
+      "text": "The shared rulebook, templates and session scripts that every AITOOLS project uses, so Claude Code and Codex work the same way in each one.",
+      "source": "drafted by Claude Code from AITOOLS_SYSTEM.md on 2026-10-19 (this folder has no README or RESUME)",
+      "confirmed": false
+    },
+    "AITOOLS-PROTOCOL": {
+      "text": "Sets the rules for how AITOOLS projects report their progress, through handoff cards and a status file, so Jarvis can watch them without ever changing them.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "CHESS-COACH": {
+      "text": "Blunderbook: pulls your chess games, analyzes them on this PC and writes a plain-English report on the mistakes you keep making, with examples from your own games.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "CUTROOM": {
+      "text": "Turns long gameplay recordings into vertical YouTube Shorts for the CJsOnCall channel, plus a Premiere Pro timeline of the chosen moments.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "DESKTOP-SORT": {
+      "text": "Sorts a copy of the laptop's Desktop files into tidy folders, ready to be copied back once they have been checked.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "HALLOWELLHOUSE": {
+      "text": "Hollowell House, a 3D haunted-house escape game for kids, made by Clarity.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "HEAD-TAIL": {
+      "text": "A new AITOOLS project, set up on 2026-10-28. Its README and RESUME do not say yet what it is for.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-28 (both are still the blank starting template; CJ to confirm or replace)",
+      "confirmed": false
+    },
+    "JARVIS-ENGINE": {
+      "text": "Jarvis v1.1.1 is recorded as installed: a supervised agent manager with Holosphere/Board workspaces, shared Chat, versioned instructions, bounded draft queues, recoverable lifecycle and local approvals. Project execution, Google, pilot search, voice and secure phone access are excluded or unfinished; the broader autonomous project and business assistant remains the roadmap.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19; revised by Codex from implementation/records 2026-10-30; updated by Codex independent audit from v1.1.1 source and recorded installation evidence 2026-11-01; CJ confirmation pending",
+      "confirmed": false
+    },
+    "PILOT-WOL": {
+      "text": "An empty starter project. No goal has been written down for it yet.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19 (both are still the blank template)",
+      "confirmed": false
+    },
+    "PRACTICE": {
+      "text": "A practice project for the AITOOLS way of working. Its first tool reports how much free space each drive has and how healthy it is.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "REAL ESTATE WHOESALE": {
+      "text": "An empty starter project. No goal has been written down for it yet.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19 (both are still the blank template)",
+      "confirmed": false
+    },
+    "RELAY": {
+      "text": "A parked idea for a helper that would pass work back and forth between Claude Code and Codex automatically, without changing the normal way of working.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "TECH-RESOURCES": {
+      "text": "Merges the two Engineering SharePoint libraries into one Technical Resources folder tree, built on this PC first and then uploaded.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    },
+    "TEST01": {
+      "text": "A test project. No goal has been written down for it yet.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19 (both are still the blank template)",
+      "confirmed": false
+    },
+    "WIN-BASELINE": {
+      "text": "A safe, checkable setup for standalone Windows 11 Pro production PCs that stops unwanted Windows Update prompts. It can check a PC without changing anything, and it can be undone.",
+      "source": "drafted by Claude Code from README/RESUME on 2026-10-19",
+      "confirmed": false
+    }
+  }
+}

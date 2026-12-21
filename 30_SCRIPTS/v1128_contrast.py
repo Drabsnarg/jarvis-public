@@ -1,0 +1,133 @@
+"""v1.1.28 (D137): WCAG 2.x contrast of the dashboard's text and status colours, both themes, from theme.css itself.
+
+  python -B 30_SCRIPTS/v1128_contrast.py [--out 70_LOGS/v1128_contrast.md]
+
+Reads the role tokens from 20_SRC/jarvis_gui/static/theme.css (var() references resolved) and the glass tokens from
+ui.css; glass panels are translucent, so each is also composited over the page background. AA: 4.5:1 for body text,
+3:1 for large text (24 px, or 18.66 px bold) and for UI graphics (status dots, focus rings). Exit 1 if any required
+pair fails. The raw brand colours that needed a separate text shade are listed with their own (failing) ratios.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = ROOT / "20_SRC" / "jarvis_gui" / "static"
+
+
+def blocks(css):
+    out = {}
+    for sel, body in re.findall(r"(:root[^{]*)\{([^}]*)\}", css):
+        for k, v in re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", body):
+            for part in sel.split(","):
+                part = part.strip()
+                theme = "light" if 'data-theme="light"' in part else ("dark" if 'data-theme="dark"' in part or part == ":root" else None)
+                if theme and not ("density" in part):
+                    out.setdefault(theme, {})[k] = v.strip()
+    return out
+
+
+def resolve(tokens, base, name, depth=0):
+    v = tokens.get(name, base.get(name))
+    if v is None or depth > 8:
+        return None
+    m = re.fullmatch(r"var\((--[a-z0-9-]+)\)", v)
+    return resolve(tokens, base, m.group(1), depth + 1) if m else v
+
+
+def rgba(v):
+    v = v.strip()
+    if v.startswith("#"):
+        h = v[1:]
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
+        return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + ((int(h[6:8], 16) / 255) if len(h) == 8 else 1.0,)
+    m = re.fullmatch(r"rgba?\(([^)]+)\)", v)
+    if m:
+        p = [float(x) for x in m.group(1).split(",")]
+        return (p[0], p[1], p[2], p[3] if len(p) > 3 else 1.0)
+    raise ValueError(v)
+
+
+def over(fg, bg):
+    a = fg[3]
+    return tuple(fg[i] * a + bg[i] * (1 - a) for i in range(3)) + (1.0,)
+
+
+def lum(c):
+    def ch(x):
+        x /= 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2])
+
+
+def ratio(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def hexs(c):
+    return "#%02X%02X%02X" % tuple(int(round(x)) for x in c[:3])
+
+
+# (label, foreground token, background key, minimum)
+PAIRS = [("Body text on the page", "--text", "bg", 4.5), ("Body text on surfaces", "--text", "surface", 4.5),
+         ("Body text on glass", "--text", "glass", 4.5), ("Body text on strong glass (drawer, dialogs)", "--text", "glass-strong", 4.5),
+         ("Secondary text (muted) on the page", "--muted", "bg", 4.5), ("Secondary text on surfaces", "--muted", "surface", 4.5),
+         ("Secondary text on glass", "--muted", "glass", 4.5), ("Secondary text on strong glass", "--muted", "glass-strong", 4.5),
+         ("Faint labels on the page", "--faint", "bg", 4.5), ("Faint labels on glass", "--faint", "glass", 4.5),
+         ("Faint labels on strong glass", "--faint", "glass-strong", 4.5),
+         ("Accent / running text on glass", "--accent", "glass", 4.5), ("Accent text on strong glass", "--accent", "glass-strong", 4.5),
+         ("Paused / warning text on glass", "--amber", "glass", 4.5), ("Paused text on strong glass", "--amber", "glass-strong", 4.5),
+         ("Failed / alert text on glass", "--red", "glass", 4.5), ("Failed text on strong glass", "--red", "glass-strong", 4.5),
+         ("Primary button label on its fill", "--on-accent", "--accent", 4.5), ("Send / confirm label on Tally", "--on-send", "--send", 4.5),
+         ("Status dot running vs glass (UI graphic)", "--st-running", "glass", 3.0), ("Status dot idle vs glass", "--st-idle", "glass", 3.0),
+         ("Status dot paused vs glass", "--st-paused", "glass", 3.0), ("Status dot failed vs glass", "--st-failed", "glass", 3.0),
+         ("Focus ring (accent) vs the page", "--accent", "bg", 3.0)]
+RAW = [("Raw Tally as text on Murk (dark)", "#FF4A2E", "#163B35"), ("Raw Live Green core as text on Cream (light)", "#0E9F62", "#ECE5D2"),
+       ("Raw Lamp as text on Cream (light)", "#F5B040", "#ECE5D2"), ("Raw Tally as text on Cream (light)", "#FF4A2E", "#ECE5D2"),
+       ("Raw Sea Glass as text on Cream (light)", "#A8D8C0", "#ECE5D2"), ("v1.1.27 faint #82928e on its surface #161c1d", "#82928e", "#161c1d")]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "70_LOGS" / "v1128_contrast.md"))
+    a = ap.parse_args()
+    theme = blocks((STATIC / "theme.css").read_text(encoding="utf-8"))
+    glass = blocks((STATIC / "ui.css").read_text(encoding="utf-8"))
+    lines = ["# v1.1.28 contrast (WCAG AA), from theme.css and ui.css", "",
+             "Generated by `30_SCRIPTS/v1128_contrast.py`. Glass is composited over the page background. "
+             "AA: 4.5:1 body text, 3:1 large text and UI graphics.", ""]
+    fails = 0
+    for name in ("dark", "light"):
+        t = dict(theme["dark"]) if name == "dark" else dict(theme["dark"], **theme["light"])
+        g = dict(glass["dark"]) if name == "dark" else dict(glass["dark"], **glass["light"])
+        bg = rgba(resolve(t, theme["dark"], "--bg"))
+        backs = {"bg": bg, "surface": rgba(resolve(t, theme["dark"], "--surface")),
+                 "glass": over(rgba(g["--glass"]), bg), "glass-strong": over(rgba(g["--glass-strong"]), bg)}
+        lines += ["## %s theme" % name.capitalize(), "", "| Pair | Foreground | Background | Ratio | Needs | Result |", "|---|---|---|---|---|---|"]
+        for label, fg, back, need in PAIRS:
+            f = rgba(resolve(t, theme["dark"], fg))
+            b = backs[back] if back in backs else rgba(resolve(t, theme["dark"], back))
+            r = ratio(f, b)
+            ok = r >= need
+            fails += 0 if ok else 1
+            lines.append("| %s | `%s` %s | %s | %.2f:1 | %.1f | %s |" % (label, fg, hexs(f), hexs(b), r, need, "pass" if ok else "**FAIL**"))
+        lines.append("")
+    lines += ["## Raw brand colours that needed a text shade (why the roles differ)", "", "| Pair | Ratio | Shade used instead |",
+              "|---|---|---|"]
+    shades = {"Raw Tally as text on Murk (dark)": "--red #FF7A62 (dark)", "Raw Live Green core as text on Cream (light)": "--accent #0A6E44, dot #0B8A55",
+              "Raw Lamp as text on Cream (light)": "--amber #8A5A00, dot #B87A0A", "Raw Tally as text on Cream (light)": "--red #B8321C, dot #D83A20",
+              "Raw Sea Glass as text on Cream (light)": "--muted #2F5F52, idle dot #4F8574",
+              "v1.1.27 faint #82928e on its surface #161c1d": "--faint #8FBFA8 (dark), #46695C (light)"}
+    for label, f, b in RAW:
+        lines.append("| %s | %.2f:1 | %s |" % (label, ratio(rgba(f), rgba(b)), shades[label]))
+    lines += ["", "Required pairs failing: %d" % fails, ""]
+    Path(a.out).write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    print("\n".join(lines))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

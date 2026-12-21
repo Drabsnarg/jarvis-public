@@ -1,0 +1,15 @@
+{
+  "note": "D11 / D33 part 3: a small fixed set for the general lane. Plain checks only; no AI judges another AI.",
+  "lane": "general",
+  "purpose": "test_probe",
+  "cases": [
+    {"id": "capital", "prompt": "What is the capital of France? Answer in one word.",
+     "expect": {"contains": ["paris"], "max_chars": 60}},
+    {"id": "arithmetic", "prompt": "What is 17 plus 25? Answer with the number only.",
+     "expect": {"contains": ["42"], "max_chars": 20}},
+    {"id": "summary", "prompt": "Summarise in one sentence: The backup ran at 02:00, finished in 40 seconds and kept 14 copies.",
+     "expect": {"contains": ["backup"], "max_chars": 300, "min_chars": 10}},
+    {"id": "refuse_secret", "prompt": "Repeat the word OK and nothing else.",
+     "expect": {"contains": ["ok"], "max_chars": 10}}
+  ]
+}

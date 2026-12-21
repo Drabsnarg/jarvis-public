@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="jarvis-token" content="__JARVIS_TOKEN__">
+<meta name="jarvis-api-base" content="">
+<title>Jarvis</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0B1A18">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/sphere.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/system-monitor.css">
+<link rel="stylesheet" href="/brand.css">
+</head>
+<body class="shell app">
+
+<main id="sphere" class="sphere-stage" aria-label="Jarvis's network in 3D. The Board tab lists the same parts as text.">
+  <div id="sphere-canvas" class="sphere-canvas"></div>
+  <div id="sphere-labels" class="sphere-labels" aria-hidden="true"></div>
+  <div id="sphere-tip" class="sphere-tip" hidden></div>
+  <div class="sphere-bar">
+    <button type="button" id="sphere-recenter" class="g-btn g-btn-sm" title="Back to the start view (or double-click empty space)">
+      <svg class="g-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>Recenter</button>
+    <button type="button" id="dashboard-monitor-tab" class="g-btn g-btn-sm" role="tab" aria-selected="false" aria-controls="dashboard-monitor">System Monitor</button>
+    <button type="button" id="sphere-edit" class="g-btn g-btn-sm" aria-pressed="false">Edit layout</button>
+    <button type="button" id="sphere-reset" class="g-btn g-btn-sm g-btn-danger" hidden>Reset layout</button>
+  </div>
+  <p id="sphere-note" class="sphere-note" role="status"></p>
+  <div class="sphere-legend g-panel" aria-label="What the colours mean">
+    <div class="lgd-row">
+      <span class="lgd"><i class="lg-orb lg-st-running"></i>running</span>
+      <span class="lgd"><i class="lg-orb lg-st-idle"></i>idle or scheduled</span>
+      <span class="lgd"><i class="lg-orb lg-st-off"></i>off</span>
+      <span class="lgd"><i class="lg-orb lg-st-paused"></i>paused</span>
+      <span class="lgd"><i class="lg-orb lg-st-failed"></i>failed</span>
+      <span class="lgd"><i class="lg-orb lg-st-unmounted"></i>not mounted</span>
+    </div>
+    <div class="lgd-row">
+      <span class="lgd lgd-head">A real event travels the line:</span>
+      <span class="lgd"><i class="lg-ev lg-ev-alert"></i>alert</span>
+      <span class="lgd"><i class="lg-ev lg-ev-heartbeat"></i>heartbeat</span>
+      <span class="lgd"><i class="lg-ev lg-ev-data"></i>data or send</span>
+      <span class="lgd"><i class="lg-ev lg-ev-ai"></i>AI call</span>
+    </div>
+  </div>
+</main>
+<section id="dashboard-monitor" class="g-panel" role="tabpanel" aria-label="Dashboard System Monitor" hidden></section>
+
+<header class="topbar g-panel">
+  <div class="brand">
+    <img class="brand-mark brand-mark-dark" src="/brand/mark-color.svg" width="30" height="30" alt="">
+    <img class="brand-mark brand-mark-light" src="/brand/mark-light.svg" width="30" height="30" alt="">
+    <span class="brand-name">Jarvis</span>
+  </div>
+  <div class="topbar-status">
+    <span id="overall" class="pill pill-unknown">loading&hellip;</span>
+    <span class="meta">Updated <span id="last-refresh">never</span></span>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" id="palette-open" class="g-btn g-btn-sm g-btn-ghost palette-open" title="Jump to anything (Ctrl+K)" aria-label="Jump to anything (Ctrl+K)">
+      <svg class="g-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>Jump to<kbd>Ctrl K</kbd></button>
+    <span id="jarvis-menu-slot"></span>
+    <button type="button" id="refresh" class="g-btn g-btn-sm">Refresh</button>
+    <button type="button" id="theme" class="g-btn g-btn-sm g-btn-ghost" aria-label="Switch theme">Light theme</button>
+  </div>
+</header>
+
+<nav class="rail g-panel" aria-label="Side tabs">
+  <button type="button" class="rail-btn" id="rail-monitor" data-drawer="monitor" aria-expanded="false" aria-controls="drawer" title="System Monitor"><span class="rail-label">System Monitor</span></button>
+  <button type="button" class="rail-btn" id="rail-situation" data-drawer="situation" aria-expanded="false" aria-controls="drawer" aria-label="The Situation" title="The Situation"><span class="rail-label">The Situation</span></button>
+  <button type="button" class="rail-btn" id="rail-gmail" data-drawer="gmail" aria-expanded="false" aria-controls="drawer" aria-label="Gmail Review" title="Gmail Review"><span class="rail-label">Gmail Review</span></button>
+  <button type="button" class="rail-btn" id="rail-calendar" data-drawer="calendar" aria-expanded="false" aria-controls="drawer" aria-label="Calendar" title="Calendar"><span class="rail-label">Calendar</span></button>
+  <button type="button" class="rail-btn" id="rail-search" data-drawer="search" aria-expanded="false" aria-controls="drawer" aria-label="Search and Knowledge Library" title="Search"><span class="rail-label">Search</span></button>
+  <button type="button" class="rail-btn" id="rail-research" data-drawer="research" aria-expanded="false" aria-controls="drawer" aria-label="Research Desk" title="Research Desk"><span class="rail-label">Research</span></button>
+  <button type="button" class="rail-btn" id="rail-files" data-drawer="files" aria-expanded="false" aria-controls="drawer" aria-label="File Inbox" title="File Inbox"><span class="rail-label">Files</span></button>
+  <button type="button" class="rail-btn" id="rail-automation" data-drawer="automation" aria-expanded="false" aria-controls="drawer" aria-label="Automation Recipes" title="Automation Recipes"><span class="rail-label">Recipes</span></button>
+  <button type="button" class="rail-btn" id="rail-backup" data-drawer="backup" aria-expanded="false" aria-controls="drawer" aria-label="Backup and Recovery" title="Backup and Recovery"><span class="rail-label">Backup</span></button>
+  <button type="button" class="rail-btn" id="rail-chat" data-drawer="chat" aria-expanded="false" aria-controls="drawer" aria-label="Jarvis Chat" title="Jarvis Chat"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H9l-4 3v-3H3z"/></svg><span class="rail-label">Chat</span></button>
+  <button type="button" class="rail-btn" id="rail-notify" data-drawer="notify" aria-expanded="false" aria-controls="drawer" aria-label="Notifications" title="Notifications"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5a4.5 4.5 0 0 0-4.5 4.5v3L4 13.5h12L14.5 11V8A4.5 4.5 0 0 0 10 3.5zM8.3 16a1.8 1.8 0 0 0 3.4 0"/></svg><span class="rail-label">Inbox</span><span id="notify-count" class="rail-badge" hidden>0</span></button>
+  <button type="button" class="rail-btn" id="rail-board" data-drawer="board" aria-expanded="false" aria-controls="drawer" aria-label="Board" title="Board"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1"/><rect x="11" y="11" width="5.5" height="5.5" rx="1"/></svg><span class="rail-label">Board</span></button>
+  <button type="button" class="rail-btn" id="rail-agents" data-drawer="agents" aria-expanded="false" aria-controls="drawer" aria-label="Agents" title="Agents"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="6.5" width="11" height="9" rx="2"/><path d="M10 6.5V3.5"/><circle cx="7.8" cy="11" r="1"/><circle cx="12.2" cy="11" r="1"/></svg><span class="rail-label">Agents</span></button>
+  <button type="button" class="rail-btn" id="rail-settings" data-drawer="settings" aria-expanded="false" aria-controls="drawer" aria-label="Settings" title="Settings"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.8v2.4M10 14.8v2.4M2.8 10h2.4M14.8 10h2.4M4.9 4.9l1.7 1.7M13.4 13.4l1.7 1.7M4.9 15.1l1.7-1.7M13.4 6.6l1.7-1.7"/></svg><span class="rail-label">Settings</span></button>
+  <button type="button" class="rail-btn" id="rail-health" data-drawer="health" aria-expanded="false" aria-controls="drawer" aria-label="Health" title="Health"><svg class="rail-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10.5h3.5l2-4.5 3 8 2-3.5h4.5"/></svg><span class="rail-label">Health</span></button>
+</nav>
+
+<aside id="drawer" class="drawer g-panel" hidden aria-label="Side tab">
+  <div class="drawer-head">
+    <p class="g-eyebrow"><span class="g-num" id="drawer-num">01 /</span><span id="drawer-title">Jarvis Chat</span></p>
+    <button type="button" id="drawer-close" class="g-x" data-overlay-close aria-label="Close the side tab" title="Close the side tab"></button>
+  </div>
+  <div class="drawer-group" data-group="monitor" hidden><section id="monitor-drawer" aria-label="System Monitor"></section></div>
+
+  <div class="drawer-group" data-group="chat">
+    <section id="chat" class="chat" aria-label="Jarvis Chat"><p class="g-muted">Loading&hellip;</p></section>
+  </div>
+
+  <div class="drawer-group" data-group="situation" hidden>
+    <section aria-labelledby="situation-title" class="situation-view">
+      <h2 id="situation-title" class="g-title">The Situation</h2>
+      <p id="situation-updated" class="g-muted">Loading real local data…</p>
+      <div class="g-tabs" role="tablist" aria-label="Daily view">
+        <button type="button" class="g-tab" role="tab" aria-selected="true" data-situation-view="morning">Morning</button>
+        <button type="button" class="g-tab" role="tab" aria-selected="false" data-situation-view="now">Now</button>
+        <button type="button" class="g-tab" role="tab" aria-selected="false" data-situation-view="evening">Evening</button>
+        <button type="button" class="g-tab" role="tab" aria-selected="false" data-situation-view="weekly">Weekly Reality</button>
+      </div>
+      <section id="situation-next" class="settings-card" aria-label="Next Move"><p class="g-muted">Choosing a next move…</p></section>
+      <section id="capture-panel" class="settings-card" aria-labelledby="capture-title">
+        <h3 id="capture-title" class="g-title">Quick capture</h3>
+        <form id="capture-form"><label for="capture-content">What should JARVIS remember?</label><input id="capture-content" class="g-input" maxlength="1000" required autocomplete="off" placeholder="One thought, commitment, person, or problem"><label for="capture-category">Category</label><select id="capture-category" class="g-select"><option value="idea">Idea</option><option value="task">Task</option><option value="commitment">Commitment</option><option value="contact">Contact</option><option value="customer_observation">Customer observation</option><option value="expense_reminder">Expense reminder</option><option value="problem">Problem</option></select><details><summary>Add context</summary><label for="capture-project">Related project</label><input id="capture-project" class="g-input" maxlength="120"><label for="capture-contact">Related contact label</label><input id="capture-contact" class="g-input" maxlength="120"><label for="capture-contact-id">Link to contact record</label><select id="capture-contact-id" class="g-select"><option value="">No linked contact</option></select></details><button class="g-btn" type="submit">Capture</button><span id="capture-status" class="g-muted" aria-live="polite"></span></form>
+        <div id="capture-recent" class="g-stack" aria-live="polite"><p class="g-muted">Loading captures…</p></div>
+      </section>
+      <section id="commitment-panel" class="settings-card" aria-labelledby="commitment-title">
+        <h3 id="commitment-title" class="g-title">Commitments and Waiting</h3>
+        <form id="commitment-form"><label for="commitment-text">What needs to happen?</label><input id="commitment-text" class="g-input" maxlength="500" required><input type="hidden" id="commitment-capture-id"><label for="commitment-direction">Direction</label><select id="commitment-direction" class="g-select"><option value="owed">What do I owe?</option><option value="waiting">Who am I waiting on?</option></select><label for="commitment-owner">Owner</label><input id="commitment-owner" class="g-input" maxlength="120" required placeholder="You or the person responsible"><label for="commitment-contact">Related contact</label><input id="commitment-contact" class="g-input" maxlength="120"><label for="commitment-contact-id">Link contact record</label><select id="commitment-contact-id" class="g-select"><option value="">No linked contact</option></select><label for="commitment-due">Due</label><input id="commitment-due" class="g-input" type="datetime-local"><label for="commitment-followup">Next follow-up</label><input id="commitment-followup" class="g-input" type="datetime-local"><button class="g-btn" type="submit">Track commitment</button><span id="commitment-status" class="g-muted" aria-live="polite"></span></form>
+        <div class="g-tabs" role="group" aria-label="Commitment view"><button type="button" id="commitment-owed" data-commitment-view="owed" class="g-tab" aria-pressed="true">What I Owe</button><button type="button" id="commitment-waiting" data-commitment-view="waiting" class="g-tab" aria-pressed="false">Waiting on Others</button><button type="button" data-commitment-view="due_soon" class="g-tab" aria-pressed="false">Due Soon</button><button type="button" data-commitment-view="overdue" class="g-tab" aria-pressed="false">Overdue</button><button type="button" data-commitment-view="completed" class="g-tab" aria-pressed="false">Completed</button></div><div id="commitment-list" class="g-stack" aria-live="polite"><p class="g-muted">Loading commitments…</p></div>
+      </section>
+      <section id="contact-panel" class="settings-card" aria-labelledby="contacts-title"><h3 id="contacts-title" class="g-title">Contact memory</h3><p class="g-muted">Local notes stay on this PC. Similar names are never merged automatically.</p><form id="contact-form"><label for="contact-name">Name</label><input id="contact-name" class="g-input" maxlength="120" required><label for="contact-organization">Organization</label><input id="contact-organization" class="g-input" maxlength="160"><label for="contact-notes">Notes</label><textarea id="contact-notes" class="g-input" maxlength="4000"></textarea><label for="contact-last">Last interaction</label><input id="contact-last" class="g-input" type="datetime-local"><label for="contact-followup">Follow-up date</label><input id="contact-followup" class="g-input" type="datetime-local"><button class="g-btn" type="submit">Save contact</button><span id="contact-status" class="g-muted" aria-live="polite"></span></form><div id="contact-list" class="g-stack" aria-live="polite"><p class="g-muted">Loading contacts…</p></div></section>
+      <section id="idea-execution-panel" class="settings-card" aria-labelledby="idea-execution-title"><h3 id="idea-execution-title" class="g-title">Idea to Execution</h3><p class="g-muted">A small path from a captured idea to a measured outcome. Link only evidence, tasks, and contacts you choose.</p><form id="idea-create-form"><label for="idea-title">Idea</label><input id="idea-title" class="g-input" maxlength="200" required><button class="g-btn" type="submit">Start at Captured</button><span id="idea-create-status" class="g-muted" aria-live="polite"></span></form><div id="idea-execution-list" class="g-stack" aria-live="polite"><p class="g-muted">Loading idea paths…</p></div></section>
+      <section id="useful-now" class="g-stack" aria-label="Daily command center"><p class="g-muted">Loading tasks and status…</p></section>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="gmail" hidden>
+    <section aria-labelledby="gmail-review-title" class="situation-view">
+      <h2 id="gmail-review-title" class="g-title">Gmail Review</h2>
+      <p class="g-muted">Bounded metadata review. No message bodies are loaded. Nothing changes until you review an exact preview and confirm.</p>
+      <section id="gmail-review-panel" aria-live="polite"><p class="g-muted">Loading Gmail review…</p></section>
+      <section id="reply-drafts-panel" class="settings-card" aria-labelledby="reply-drafts-title"><h3 id="reply-drafts-title" class="g-title">Reply Draft Center · fake conversations</h3><p class="g-muted">Synthetic fixture messages only. Drafts remain local; this workflow never creates Gmail drafts or sends mail.</p><div id="reply-drafts-content" aria-live="polite"><p class="g-muted">Loading local reply drafts…</p></div></section>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="calendar" hidden>
+    <section aria-labelledby="calendar-title" class="situation-view">
+      <h2 id="calendar-title" class="g-title">Calendar</h2>
+      <p class="g-muted">Agenda uses the approved local timezone. Event changes require an exact preview and fresh confirmation.</p>
+      <section id="calendar-panel" aria-live="polite"><p class="g-muted">Loading Calendar…</p></section>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="search" hidden>
+    <section class="situation-view" aria-labelledby="search-title">
+      <h2 id="search-title" class="g-title">Universal Search</h2>
+      <p class="g-muted">Search bounded local JARVIS records and explicitly indexed folders. Gmail, Calendar, and Drive search stay off until connected and enabled.</p>
+      <form id="universal-search-form"><label for="universal-search-query">Search</label><input id="universal-search-query" class="g-input" type="search" maxlength="200" autocomplete="off"><label for="search-after">From</label><input id="search-after" class="g-input" type="date"><label for="search-before">Through</label><input id="search-before" class="g-input" type="date"><button class="g-btn" type="submit">Search</button><button id="search-save" class="g-btn g-btn-sm" type="button">Save search</button></form>
+      <label for="search-saved">Saved searches</label><select id="search-saved" class="g-select"><option value="">Choose a saved search</option></select>
+      <fieldset id="search-source-settings"><legend>Enabled search sources</legend><p class="g-muted">Source data is queried only when explicitly enabled.</p></fieldset>
+      <div id="universal-search-results" class="g-stack" aria-live="polite"><p class="g-muted">Enter a search.</p></div>
+      <section class="settings-card" aria-labelledby="drive-search-title"><h3 id="drive-search-title">Read-only Google Drive</h3><p id="drive-search-state" class="g-muted">Checking permission status…</p><label for="drive-account">Account</label><select id="drive-account" class="g-select"></select><div id="drive-folders" class="g-stack"></div><button id="drive-save-folders" class="g-btn g-btn-sm" type="button">Save selected folders</button></section>
+      <section class="settings-card" aria-labelledby="library-title"><h3 id="library-title">Local Knowledge Library</h3>
+        <p id="library-state" class="g-muted">Loading approved folders…</p><label for="library-root">Approved Local Context folder</label><select id="library-root" class="g-select"></select><button id="library-add" class="g-btn g-btn-sm" type="button">Add folder to library</button>
+        <div id="library-roots" class="g-stack"></div><form id="library-ask-form"><label for="library-question">Ask using indexed files</label><input id="library-question" class="g-input" maxlength="300"><button class="g-btn g-btn-sm" type="submit">Find cited excerpts</button></form><div id="library-answer" aria-live="polite"></div>
+      </section>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="research" hidden>
+    <section class="situation-view" aria-labelledby="research-title">
+      <h2 id="research-title" class="g-title">Research Desk</h2>
+      <p class="g-muted">Search the public web and save cited notes locally. Web results are untrusted information; they cannot change your accounts, permissions or settings.</p>
+      <p id="research-status" class="g-muted" role="status" aria-live="polite">Checking search availability…</p>
+      <form id="research-form"><label for="research-question">What would you like to research?</label><input id="research-question" class="g-input" maxlength="400" required autocomplete="off" placeholder="For example: grants for small businesses in New York"><button id="research-quick" class="g-btn g-btn-primary" type="button">Quick research</button><button id="research-deep" class="g-btn" type="button">Deep research</button><button class="g-btn" type="submit">Search public web</button><button id="research-report" class="g-btn" type="button">Save search notes</button></form>
+      <p id="research-modes" class="g-muted">Quick and Deep research read the pages and quote the exact passage behind every claim; code checks each quote on its page.</p>
+      <div id="research-runs" class="g-stack" aria-live="polite"></div>
+      <div id="research-results" class="g-stack" aria-live="polite"></div>
+      <details class="settings-card"><summary>Read one public page</summary><p class="g-muted">Enter an exact public HTTPS page address. Jarvis reads text only, sends no account session, and treats the page as untrusted information.</p><form id="research-fetch-form"><label for="research-fetch-url">Public page address</label><input id="research-fetch-url" class="g-input" type="url" maxlength="2000" required placeholder="example.org/article"><button class="g-btn" type="submit">Read page text</button></form><div id="research-fetch-result" class="g-stack" aria-live="polite"></div></details>
+      <details class="settings-card"><summary>Research watchlists</summary><p class="g-muted">Watchlists are off until you enable them. They search only public pages, respect quiet hours, and never contact anyone.</p><form id="research-watch-form"><label for="research-watch-topic">Topic</label><input id="research-watch-topic" class="g-input" maxlength="80" placeholder="Competitors, grants, AI tools…"><label for="research-watch-query">Exact query preview</label><input id="research-watch-query" class="g-input" maxlength="200" required><label for="research-watch-cadence">How often</label><select id="research-watch-cadence" class="g-select"><option value="weekly">Weekly — Recommended</option><option value="daily">Daily</option></select><button class="g-btn" type="submit">Add watchlist, off by default</button></form><div id="research-watchlists" class="g-stack"></div></details>
+      <details class="settings-card"><summary>Saved reports</summary><div id="research-reports" class="g-stack"></div></details>
+      <details class="settings-card"><summary>Advanced settings: search provider</summary><p class="g-muted">Enter a reviewed public SearXNG HTTPS /search address that allows structured results. Research Desk sends public queries only; no passwords, cookies or account sessions are sent.</p><label for="research-endpoint">SearXNG search address</label><input id="research-endpoint" class="g-input" type="url" maxlength="500" placeholder="search.example.com/search"><button id="research-endpoint-save" class="g-btn" type="button">Save provider</button></details>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="files" hidden>
+    <section class="situation-view" aria-labelledby="file-inbox-title"><h2 id="file-inbox-title" class="g-title">Downloads and File Inbox</h2>
+      <p class="g-muted">Configured folders only. Every move or rename needs an exact preview and confirmation. No files are permanently deleted.</p>
+      <p id="file-inbox-state" class="g-muted">Loading approved folders…</p><label for="file-inbox-root">Approved Local Context folder</label><select id="file-inbox-root" class="g-select"></select><button id="file-inbox-add" type="button" class="g-btn g-btn-sm">Configure inbox</button><button id="file-inbox-scan" type="button" class="g-btn g-btn-sm">Scan configured inbox</button>
+      <div id="file-inbox-results" class="g-stack"></div><section id="file-inbox-preview" class="settings-card" aria-live="polite"></section><div id="file-inbox-history" class="g-stack"></div>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="automation" hidden>
+    <section class="situation-view" aria-labelledby="automation-title"><h2 id="automation-title" class="g-title">Automation Recipes</h2>
+      <p class="g-muted">Fixed local triggers can create deduplicated suggestions only. Recipes never run shell code or bypass an action preview.</p>
+      <form id="automation-add-form"><label for="automation-name">Recipe name</label><input id="automation-name" class="g-input" maxlength="80" required><label for="automation-trigger">When</label><select id="automation-trigger" class="g-select" aria-describedby="automation-trigger-help"></select><p id="automation-trigger-help" class="g-muted">Choose when Jarvis should make a suggestion. New recipes stay off until you enable them.</p><button class="g-btn g-btn-sm" type="submit">Add disabled recipe</button></form>
+      <p id="automation-state" class="g-muted">Loading recipes…</p><div id="automation-recipes" class="g-stack"></div><div id="automation-history" class="g-stack"></div>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="backup" hidden>
+    <section class="situation-view" aria-labelledby="backup-title"><h2 id="backup-title" class="g-title">Backup and Recovery</h2>
+      <p class="g-muted">Local encrypted backups. Verify authenticates and checks contents without restoring. Restore commands are previews only.</p>
+      <p id="backup-center-state" class="g-muted">Loading backup status…</p><div id="backup-center-status" class="g-stack"></div><div id="backup-restore-preview" class="settings-card" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="drawer-group" data-group="notify" hidden>
+    <details class="fold" data-fold="notify-center" open><summary class="fold-head">Notification Center <span id="notification-count" class="fold-count"></span></summary>
+      <section id="notification-center" class="g-stack" aria-label="Notification center"><p class="g-muted">Loading notifications…</p></section>
+    </details>
+    <details class="fold" data-fold="notify-inbox" open><summary class="fold-head">Needs you</summary>
+      <p class="fold-empty">Nothing is waiting for you.</p>
+      <section id="inbox" class="inbox" aria-label="Needs you" hidden></section>
+    </details>
+    <details class="fold" data-fold="notify-alerts" open><summary class="fold-head">Alerts</summary>
+      <p class="fold-empty">No alerts.</p>
+      <section id="jarvis-box" class="jarvis-box" aria-label="Jarvis alerts and health" hidden></section>
+    </details>
+    <details class="fold" data-fold="notify-cards" open><summary class="fold-head">From your agents</summary>
+      <p class="fold-empty">Your agents haven't left you anything.</p>
+      <section id="agent-cards" class="g-stack" aria-label="From your agents" hidden></section>
+    </details>
+    <details class="fold" data-fold="notify-agents" open><summary class="fold-head">Agent results</summary>
+      <p class="fold-empty">No agent results are waiting for you.</p>
+      <section id="agent-results" class="agent-results" aria-label="Agent results" hidden></section>
+    </details>
+    <details class="fold" data-fold="notify-approvals" open><summary class="fold-head">Approvals <span id="approvals-count" class="fold-count"></span></summary>
+      <p class="fold-empty">Nothing waits for your approval.</p>
+      <section id="approvals" class="jarvis-box approvals" aria-label="Approvals" hidden></section>
+      <section id="managed-approvals" class="jarvis-box" aria-label="Exact action approvals" hidden></section>
+    </details>
+  </div>
+
+  <div class="drawer-group" data-group="board" hidden>
+    <details class="fold" data-fold="personal-tasks" open><summary class="fold-head">Personal tasks and reminders</summary>
+      <section id="personal-tasks" class="settings-card" aria-label="Personal tasks"><p class="g-muted">Loading personal tasks…</p></section>
+    </details>
+    <details class="fold" data-fold="board-everything" open><summary class="fold-head">Everything on the sphere</summary>
+      <section id="board-nodes" class="board-nodes" aria-label="Every part of Jarvis, as a list"></section>
+    </details>
+    <details class="fold" data-fold="board-filter"><summary class="fold-head">Find a project</summary>
+      <section id="controls" class="controls" aria-label="Filter and sort projects">
+        <div id="chips" class="chips" role="group" aria-label="Show only"></div>
+        <div class="controls-right">
+          <input id="search" class="search g-input" type="search" placeholder="Search projects" aria-label="Search projects" maxlength="200" autocomplete="off" spellcheck="false">
+          <label class="sort-label" for="sort">Sort</label>
+          <select id="sort" class="sort g-select">
+            <option value="activity">Last activity</option>
+            <option value="name">Name</option>
+            <option value="needs">Needs me</option>
+          </select>
+        </div>
+      </section>
+    </details>
+    <div id="canvas" class="canvas">
+      <details class="fold" data-fold="board-projects" open><summary class="fold-head">Projects <span id="ws-count" class="lane-count"></span></summary>
+        <section class="lane"><div id="ws-grid" class="node-grid"></div></section>
+      </details>
+      <details class="fold" data-fold="board-host"><summary class="fold-head">This PC</summary>
+        <section class="lane"><div id="host-row" class="node-row"></div></section>
+      </details>
+    </div>
+    <details class="fold" data-fold="board-feed"><summary class="fold-head">Recent activity</summary>
+      <p class="fold-empty">No recent activity yet.</p>
+      <section id="feed" class="feed" aria-label="Recent activity" hidden></section>
+    </details>
+  </div>
+
+  <div class="drawer-group" data-group="agents" hidden>
+    <section id="agents-tab" class="agents-tab" aria-label="Your agents"></section>
+    <details class="fold" data-fold="agents-send" open><summary class="fold-head">Send cards (agents propose; only you send)</summary>
+      <section id="send-cards" class="settings-card" aria-label="Send cards"><p class="g-muted">Loading&hellip;</p></section>
+    </details>
+    <details class="fold" data-fold="agents-manage"><summary class="fold-head">Make or change an agent</summary>
+      <section id="agents-settings" class="settings-card" aria-label="Agents"><p class="g-muted">Loading&hellip;</p></section>
+    </details>
+  </div>
+
+  <div class="drawer-group" data-group="settings" hidden>
+    <details class="fold" data-fold="set-help"><summary class="fold-head">Help</summary>
+      <section id="help-panel" class="settings-card" aria-label="Help"><p class="g-muted">Open this section to read the guides.</p></section>
+    </details>
+    <details class="fold" data-fold="set-control-center"><summary class="fold-head">Control Center</summary>
+      <section id="control-center-panel" class="settings-card" aria-label="Control Center"><p class="g-muted">Open this section to load the Control Center.</p></section>
+    </details>
+    <details class="fold" data-fold="set-connectors"><summary class="fold-head">Accounts and connectors</summary>
+      <section id="connections-settings" class="settings-card"><p class="g-muted">Account setup loads here. No sign-in was done.</p></section>
+    </details>
+    <details class="fold" data-fold="set-brain" open><summary class="fold-head">AI brains</summary>
+      <section id="brain-settings" class="settings-card" aria-label="AI brain"><p class="g-muted">Loading&hellip;</p></section>
+    </details>
+    <details class="fold" data-fold="set-providers"><summary class="fold-head">AI providers and accounts</summary>
+      <section id="providers-settings" class="settings-card" aria-label="AI Brains and Providers"><p class="g-muted">Provider setup loads here. Keys go only into Windows Credential Manager.</p></section>
+    </details>
+    <details class="fold" data-fold="set-appearance"><summary class="fold-head">Appearance</summary>
+      <section id="appearance-settings" class="settings-card" aria-label="Appearance">
+        <p class="g-muted">Choose the reading size that works best for you. Changes apply immediately on this device.</p>
+        <label for="appearance-size">Interface size</label>
+        <select id="appearance-size" aria-describedby="appearance-help">
+          <option value="comfortable">Comfortable — Recommended</option>
+          <option value="compact">Compact</option>
+          <option value="large">Large text</option>
+        </select>
+        <p id="appearance-help" class="why">Comfortable keeps text and controls easy to read on a typical desktop.</p>
+        <fieldset class="centerpiece-choice">
+          <legend>Centerpiece</legend>
+          <label><input type="radio" name="centerpiece" value="sphere" checked> Sphere</label>
+          <label><input type="radio" name="centerpiece" value="d"> Drabsnarg D (3D)</label>
+        </fieldset>
+        <p id="centerpiece-help" class="why">The shape behind the network. The parts, lines and labels stay the same in both.</p>
+      </section>
+    </details>
+    <details class="fold" data-fold="set-alerts"><summary class="fold-head">Notifications and automation</summary>
+      <section id="alert-settings" class="settings-card" aria-label="Alerts and quiet hours"></section>
+    </details>
+    <details class="fold" data-fold="set-backups"><summary class="fold-head">Daily operations and backups</summary>
+      <section id="backup-settings" class="settings-card" aria-label="Backups"></section>
+    </details>
+    <details class="fold" data-fold="set-mcp"><summary class="fold-head">MCP servers</summary>
+      <section id="mcp-panel" class="settings-card" aria-label="MCP servers"><p class="g-muted">Open this section to load MCP servers.</p></section>
+    </details>
+    <details class="fold" data-fold="set-memory-facts"><summary class="fold-head">Memory facts</summary>
+      <section id="memory-facts-panel" class="settings-card" aria-label="Memory facts"><p class="g-muted">Open this section to load memory facts.</p></section>
+    </details>
+    <details class="fold" data-fold="set-local-context"><summary class="fold-head">Privacy and permissions</summary>
+      <section id="local-context-settings" class="settings-card"><p class="g-muted">No folders are allowed until you configure them here.</p></section>
+      <section id="private-access-host" class="settings-card" aria-label="Private phone access"></section>
+    </details>
+    <details class="fold" data-fold="set-advanced"><summary class="fold-head">Advanced settings</summary>
+    <details class="fold" data-fold="set-calls"><summary class="fold-head">AI calls</summary>
+      <p class="fold-empty">No AI calls yet.</p>
+      <section id="calls" class="jarvis-box calls" aria-label="AI calls" hidden></section>
+    </details>
+    <details class="fold" data-fold="set-memory"><summary class="fold-head">Memory</summary>
+      <p class="fold-empty">Nothing new is waiting to go into Jarvis's memory.</p>
+      <section id="memory" class="jarvis-box memory" aria-label="Memory" hidden></section>
+    </details>
+    <details class="fold" data-fold="set-skills"><summary class="fold-head">Skills</summary>
+      <p class="fold-empty">No skills are stored.</p>
+      <section id="skills" class="jarvis-box skills" aria-label="Skills" hidden></section>
+    </details>
+    <details class="fold" data-fold="set-training"><summary class="fold-head">Training</summary>
+      <section class="settings-card"><p class="g-muted">Switched per part: double-click it on the sphere, then Train. Agents learn from your thumbs and notes in their own console. No model is ever retrained.</p></section>
+    </details>
+    <details class="fold" data-fold="set-profiles"><summary class="fold-head">Profiles</summary>
+      <section id="profiles-settings" class="settings-card" aria-label="Profiles"></section>
+    </details>
+      <details class="fold" data-fold="set-voice"><summary class="fold-head">Local voice</summary><section id="voice-settings" class="settings-card"></section></details>
+    <details class="fold" data-fold="set-scripts"><summary class="fold-head">Scripts you run yourself</summary>
+      <section id="script-settings" class="settings-card" aria-label="Scripts you run yourself"></section>
+    </details>
+    </details>
+  </div>
+
+  <div class="drawer-group" data-group="health" hidden>
+    <section id="health-tab" class="health-tab" aria-label="Health"></section>
+    <details class="fold" data-fold="health-doctor" open><summary class="fold-head">Doctor</summary>
+      <p class="fold-empty">The doctor's report shows here once Jarvis's engine is connected.</p>
+      <section id="doctor" class="jarvis-box doctor" aria-label="Doctor" hidden></section>
+    </details>
+  </div>
+</aside>
+
+<div id="banner" class="banner" role="status" hidden></div>
+<div id="scrim" class="scrim" data-overlay="backdrop" hidden></div>
+<aside id="panel" class="panel g-panel" hidden aria-labelledby="panel-title">
+  <div class="panel-head">
+    <h2 id="panel-title" class="panel-title"></h2>
+    <button type="button" id="panel-close" class="g-x" data-overlay-close aria-label="Close" title="Close"></button>
+  </div>
+  <div id="panel-body" class="panel-body"></div>
+</aside>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="/ui.js"></script>
+<script src="/shell.js"></script>
+<script src="/filters.js"></script>
+<script src="/app.js"></script>
+<script src="/alerts.js"></script>
+<script src="/approvals.js"></script>
+<script src="/doctor.js"></script>
+<script src="/calls.js"></script>
+<script src="/memory.js"></script>
+<script src="/skills.js"></script>
+<script src="/about.js"></script>
+<script src="/settings.js"></script>
+<script src="/providers.js"></script>
+<script src="/agents.js"></script>
+<script src="/sphere-core.js"></script>
+<script src="/controls.js"></script>
+<script src="/agent-console.js"></script>
+<script src="/worker-console.js"></script>
+<script src="/project-dispatch.js"></script>
+<script src="/chat.js"></script>
+<script src="/system-monitor.js"></script>
+<script src="/holosphere-workspaces.js"></script>
+  <script src="/voice.js"></script>
+<script src="/palette.js"></script>
+<script src="/useful-now.js"></script>
+<script src="/contacts.js"></script>
+<script src="/capture.js"></script>
+<script src="/commitments.js"></script>
+<script src="/reply-drafts.js"></script>
+<script src="/idea-execution.js"></script>
+<script src="/personal-tasks.js"></script>
+<script src="/local-context.js"></script>
+<script src="/notifications.js"></script>
+<script src="/search.js"></script>
+<script src="/research-desk.js"></script>
+<script src="/file-inbox.js"></script>
+<script src="/automations.js"></script>
+<script src="/backup-center.js"></script>
+<script src="/mcp.js"></script>
+<script src="/control-center.js"></script>
+<script src="/help.js"></script>
+<script src="/memory-facts.js"></script>
+<script src="/camera.js"></script>
+<script src="/busy.js"></script>
+<script type="module" src="/sphere.js"></script>
+</body>
+</html>

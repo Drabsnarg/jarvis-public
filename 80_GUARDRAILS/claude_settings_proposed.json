@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -B \"T:/010_AITOOLS/JARVIS-ENGINE/80_GUARDRAILS/claude_guard.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

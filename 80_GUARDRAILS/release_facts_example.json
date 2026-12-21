@@ -1,0 +1,11 @@
+{
+  "tag": "v1.1.40",
+  "prev": "v1.1.39",
+  "code": "afb7c0b05d92ab5d3cf008f2b1527b4e84f95864",
+  "pin": "",
+  "prev_commit": "e5c9885a147bb7f2800879c94e3e809bbd691d32",
+  "prev_manifest": "7E5C127054AEE456BA5CB0485250AED3EB5AE8B4FB9C58CB5C96986C134F17A3",
+  "schema": 53,
+  "prev_schema": 52,
+  "summary": "EXAMPLE ONLY: what this release adds over v1.1.39, in one paragraph."
+}

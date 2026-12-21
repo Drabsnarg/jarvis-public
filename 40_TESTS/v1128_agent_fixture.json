@@ -1,0 +1,238 @@
+{
+ "connected": true,
+ "spec": {
+  "purpose": "Labels likely spam (fixture)",
+  "instructions": "Answer in short bullet points. Mention anything due this week.",
+  "examples": [],
+  "knowledge": [],
+  "model": "local",
+  "data_class": "sensitive",
+  "schedule": {
+   "kind": "daily",
+   "at": "07:30",
+   "task": "Plan today"
+  },
+  "caps": {
+   "runs_per_day": 5,
+   "max_tokens": 1024,
+   "ai_calls_per_day": 60,
+   "steps": 20
+  },
+  "feedback": [],
+  "goals": [
+   "Keep Mondays light",
+   "Flag anything overdue"
+  ],
+  "temperature": 0.3,
+  "quiet": {
+   "from": "22:00",
+   "to": "07:00"
+  },
+  "think": false,
+  "think_budget": 4096,
+  "require_citations": false,
+  "name": "spam-filter",
+  "version": 1
+ },
+ "killed": false,
+ "management": {
+  "lifecycle": "active",
+  "policy": {
+   "enabled": false,
+   "max_children": 5,
+   "max_depth": 3,
+   "max_jobs_day": 20,
+   "max_queue": 20,
+   "max_calls": 2
+  },
+  "parents": [],
+  "children": [],
+  "jobs": []
+ },
+ "effective_instructions": "(fixture)",
+ "knowledge_text": {},
+ "stopped": null,
+ "runs_today": 1,
+ "tasks": [
+  {
+   "id": 9,
+   "ts": "2026-11-25T21:00:00+00:00",
+   "agent": "spam-filter",
+   "state": "done",
+   "text": "Filter spam from my inbox and write a short note of what changed, so the long task text wraps over several lines in a narrow list",
+   "source": "schedule",
+   "priority": 0,
+   "result": null,
+   "why": null,
+   "started_ts": null,
+   "finished_ts": null,
+   "steps": 3,
+   "retry_safe": true,
+   "execution_failures": 0,
+   "attempts": []
+  }
+ ],
+ "results": [],
+ "history": [
+  {
+   "ts": "2026-11-26T02:49:25+00:00",
+   "version": 1,
+   "state": "done",
+   "actor": "cj_cli",
+   "detail": "created"
+  }
+ ],
+ "grants": [
+  {
+   "id": 11,
+   "agent": "spam-filter",
+   "tool": "gmail",
+   "scope": {
+    "ops": [
+     "search",
+     "read",
+     "classify",
+     "label"
+    ],
+    "scan_limit": 25,
+    "breaker_pct": 30,
+    "breaker_max": 10,
+    "max_changes_per_run": 20
+   },
+   "per_hour": 60,
+   "per_day": 400,
+   "given_by": "cj_gui",
+   "given_ts": "2026-11-25T21:00:00+00:00",
+   "revoked_by": null,
+   "revoked_ts": null
+  },
+  {
+   "id": 12,
+   "agent": "spam-filter",
+   "tool": "use_ai",
+   "scope": {},
+   "per_hour": 120,
+   "per_day": 1500,
+   "given_by": "cj_gui",
+   "given_ts": "2026-11-25T21:00:00+00:00",
+   "revoked_by": null,
+   "revoked_ts": null
+  }
+ ],
+ "grant_history": [],
+ "uses_today": {
+  "read_folders": 0,
+  "write_output": 0,
+  "notify_cj": 0,
+  "create_task": 0,
+  "create_approval": 0,
+  "fetch_public_url": 0,
+  "web_search": 0,
+  "web_fetch": 0,
+  "use_ai": 7,
+  "manage_agents": 0,
+  "gmail": 0,
+  "memory_query": 0
+ },
+ "catalog": [
+  "read_folders",
+  "write_output",
+  "notify_cj",
+  "create_task",
+  "create_approval",
+  "fetch_public_url",
+  "web_search",
+  "web_fetch",
+  "use_ai",
+  "manage_agents",
+  "gmail",
+  "memory_query"
+ ],
+ "not_grantable": {
+  "send_to_others": "sending to anyone but CJ",
+  "delete_files": "deleting files",
+  "spend_money": "spending money",
+  "post_publicly": "posting publicly",
+  "run_code": "running code or commands",
+  "credentials": "Credential Manager access"
+ },
+ "default_caps": {
+  "read_folders": [
+   60,
+   400
+  ],
+  "write_output": [
+   10,
+   40
+  ],
+  "notify_cj": [
+   2,
+   3
+  ],
+  "create_task": [
+   5,
+   20
+  ],
+  "create_approval": [
+   5,
+   20
+  ],
+  "fetch_public_url": [
+   20,
+   100
+  ],
+  "use_ai": [
+   30,
+   200
+  ],
+  "manage_agents": [
+   10,
+   50
+  ],
+  "gmail": [
+   120,
+   1000
+  ],
+  "web_search": [
+   30,
+   200
+  ],
+  "web_fetch": [
+   60,
+   400
+  ],
+  "memory_query": [
+   30,
+   200
+  ]
+ },
+ "limit_maxima": {
+  "runs_per_day": 1000,
+  "ai_calls_per_day": 5000
+ },
+ "lane_caps": {
+  "agents": 0,
+  "agents_public": 0
+ },
+ "cards": [
+  {
+   "id": 5,
+   "agent": "spam-filter",
+   "kind": "approval",
+   "title": "Unsubscribe from the fixture newsletter",
+   "body": "(fixture)",
+   "state": "accepted",
+   "ts": "2026-11-25T21:10:00+00:00",
+   "decided_by": "cj_gui",
+   "decided_ts": "2026-11-25T21:12:00+00:00"
+  }
+ ],
+ "activity": [
+  {
+   "ts": "2026-11-25T21:12:00+00:00",
+   "code": "agent_card_accepted",
+   "detail": "name=spam-filter,card=5",
+   "actor": "cj_gui"
+  }
+ ]
+}

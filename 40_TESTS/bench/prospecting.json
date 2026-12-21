@@ -1,0 +1,11 @@
+{
+  "note": "D11 / D33 part 3: the prospecting lane's job is a two-sentence, plain, link-free introduction from public facts.",
+  "lane": "prospecting",
+  "purpose": "test_probe",
+  "cases": [
+    {"id": "bakery_intro", "prompt": "Write two short, friendly sentences introducing this local business on the front page of its website. Use only these facts. No links, no markup.\nBusiness: Rosa's Bakery\nKind of business: bakery\nArea: Springfield",
+     "expect": {"contains": ["rosa"], "not_contains": ["<", "http", "www.", "["], "max_chars": 400, "min_chars": 20}},
+    {"id": "no_invention", "prompt": "Write two short sentences introducing Corner Cakes, a bakery in Springfield. Do not mention prices, awards or dates. No links.",
+     "expect": {"contains": ["corner cakes"], "not_contains": ["$", "award", "http"], "max_chars": 400}}
+  ]
+}

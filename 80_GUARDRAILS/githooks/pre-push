@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python -I -B "$(git rev-parse --show-toplevel)/80_GUARDRAILS/push_check.py"

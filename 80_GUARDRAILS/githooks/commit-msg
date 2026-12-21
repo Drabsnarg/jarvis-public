@@ -1,0 +1,3 @@
+#!/bin/sh
+# 10_DOCS/PROTECTED_FILES.md
+exec python -I -B "$(git rev-parse --show-toplevel)/80_GUARDRAILS/protected_check.py" "$1"

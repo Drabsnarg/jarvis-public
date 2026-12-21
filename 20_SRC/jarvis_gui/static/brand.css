@@ -1,0 +1,170 @@
+/* v1.1.28 (D137): CJ's Drabsnarg brand on the dashboard, loaded LAST so it sets the type, the readability floor, the
+   close-out controls and the layout fixes for every older stylesheet. Colours come only from theme.css's tokens.
+   Type (brand pack README): Inter 400/600 = reading text (body 15px or more, line-height ~1.5, no faint grey body
+   text); IBM Plex Mono 500 = digests, IDs, hashes, logs, model names; Big Shoulders Display 700/900 = page and panel
+   titles ONLY; Big Shoulders Stencil Display = 20 px or more only (v1.1.29, D140: status labels and tags are Inter 600
+   uppercase). */
+
+/* ---------------------------------------------------------------- reading text */
+:root[data-density="compact"] { --ui-text: 0.9375rem; --ui-support: 0.9375rem; --ui-control: 0.875rem; }
+body.shell, body.app { font-family: var(--font); font-weight: 400; font-size: max(15px, var(--ui-text)); line-height: 1.5; }  /* the density setting still scales it */
+body.app .muted, body.app .g-muted, body.app .why, body.app .fold-empty, body.app .g-faint, body.app .settings-card p,
+body.app .g-dialog-body p, body.app .g-card p, body.app .g-list > li, body.app .g-kv dd, body.app .pal-item, body.app .pal-empty,
+body.app .notification-card, body.app .kvline, body.app .feed-item, body.app .sphere-tip, body.app .chat-thinking {
+  font-size: max(15px, var(--ui-support)); line-height: 1.5; }
+body.app .g-faint, body.app .why, body.app .fold-empty, body.app .settings-card .g-faint { color: var(--muted); }
+body.app .g-kv dt, body.app .kvline span:first-child, body.app .g-field > span, body.app .settings-card label,
+body.app .ov-card-title, body.app .ov-meter-head { font: 600 14px/1.4 var(--font); color: var(--muted); }
+body.app .g-field small { font-size: 14px; color: var(--muted); }
+body.app strong, body.app b, body.app h3, body.app h4, body.app .g-card h4 { font-weight: 600; }
+body.app .g-btn, body.app .btn, body.app .choice, body.app .tab, body.app .g-tab { font-weight: 600; }
+body.app .g-btn-sm { font-size: 14px; }
+body.app .g-menu button { font: 400 15px var(--font); }
+body.app .g-input, body.app .g-select, body.app .g-textarea { font: 400 15px/1.4 var(--font); }
+body.app .chat-msg .chat-text { font-size: max(15px, var(--ui-text)); line-height: 1.5; }
+body.app .chat-thought { font-size: 14px; color: var(--muted); }
+body.app .sphere-tip .tip-how { font-size: 14px; color: var(--muted); }
+
+/* ---------------------------------------------------------------- the technical voice: IBM Plex Mono 500 */
+body.app code, body.app pre, body.app kbd, body.app .mono, body.app .g-cmd code, body.app .ov-num, body.app .ov-when,
+body.app .tip-when, body.app .send-digest, body.app .op-id, body.app .g-pre { font-family: var(--mono); font-weight: 500; }
+body.app pre, body.app .g-pre { font-size: 14px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- titles: Big Shoulders Display 700 / 900 */
+body.app .brand-name { font: 900 24px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+body.app .g-title, body.app .panel-title, body.app #drawer-title, body.app .system-monitor > h2 {
+  font-family: var(--display); font-weight: 700; letter-spacing: .02em; line-height: 1.1; }
+body.app .g-title { font-size: 28px; }
+body.app .g-dialog.g-small .g-title { font-size: 24px; }
+body.app .panel-title { font-size: 26px; }
+body.app #drawer-title { font-size: 24px; text-transform: none; color: var(--text); }
+body.app .drawer-head .g-eyebrow { align-items: baseline; }
+
+/* ---------------------------------------------------------------- status labels and tags: Inter 600 uppercase
+   v1.1.29 (D140 fix A): CJ's call: Inter 600, uppercase, larger than v1.1.28's 13.5 px Stencil, same colour tokens.
+   Big Shoulders Stencil only at 20 px or more (no rule uses it now). The number counters keep their 18 px circles. */
+body.app .g-badge, body.app .g-chip.g-on, body.app .g-chip.g-warn, body.app .g-chip.g-bad, body.app .pill, body.app .status,
+body.app .sphere-legend .lgd, body.app .badge {
+  font-family: var(--font); font-weight: 600; font-size: 14.5px; letter-spacing: .04em; text-transform: uppercase; }
+body.app .rail-badge, body.app .s-badge {
+  font-family: var(--font); font-weight: 600; font-size: 12.5px; letter-spacing: 0; text-transform: uppercase; }
+body.app .sphere-legend .lgd-head { font-family: var(--font); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+/* ---------------------------------------------------------------- status roles (running / idle / paused / failed) */
+body.app .g-badge.gs-running { color: var(--accent); } body.app .g-badge.gs-running::before { background: var(--st-running); box-shadow: 0 0 10px var(--st-running); }
+body.app .g-badge.gs-idle { color: var(--muted); } body.app .g-badge.gs-idle::before { background: transparent; border: 1.5px solid var(--st-idle); }
+body.app .g-badge.gs-paused { color: var(--amber); } body.app .g-badge.gs-paused::before { background: var(--st-paused); }
+body.app .g-badge.gs-failed { color: var(--red); } body.app .g-badge.gs-failed::before { background: var(--st-failed); box-shadow: 0 0 10px var(--st-failed); }
+.sphere-legend .lg-st-running { background: var(--st-running); border-color: var(--st-running); box-shadow: 0 0 0 2px var(--accent-bg), 0 0 10px var(--st-running); }
+.sphere-legend .lg-st-idle { background: color-mix(in srgb, var(--st-idle) 30%, var(--bg)); border-color: var(--st-idle); }
+.sphere-legend .lg-st-paused { background: var(--st-paused); border-color: var(--st-paused); }
+.sphere-legend .lg-st-failed { background: var(--st-failed); border-color: var(--st-failed); box-shadow: 0 0 10px var(--st-failed); }
+.status-active > span { background: var(--st-running); } .status-paused > span { background: var(--st-paused); }
+.status-failed > span { background: var(--st-failed); }
+body.app .rail-badge { background: var(--st-failed); color: var(--on-failed); }
+
+/* ---------------------------------------------------------------- Send and confirm: Tally */
+body.app .g-btn-send, body.app .g-btn-confirm, body.app .g-btn-confirm.g-btn-danger {
+  background: var(--send); border-color: var(--send); color: var(--on-send); }
+body.app .g-btn-send:hover, body.app .g-btn-confirm:hover {
+  background: color-mix(in srgb, var(--send) 86%, var(--text)); box-shadow: 0 0 22px color-mix(in srgb, var(--send) 35%, transparent); }
+body.app .g-btn-primary:not(.g-btn-confirm) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ---------------------------------------------------------------- the close-out X (ui.js xButton; the drawer and panel) */
+.g-x { flex: none; width: 36px; height: 36px; min-height: 36px; display: inline-grid; place-items: center; padding: 0; margin: 0;
+  border-radius: 10px; border: 1px solid var(--glass-border); background: transparent; color: var(--muted); cursor: pointer;
+  font: 400 24px/1 var(--font); transition: color .18s, background .18s, border-color .18s; }
+.g-x::before { content: "\00d7"; display: block; margin-top: -2px; }
+.g-x:hover { color: var(--text); background: var(--glass-hi); border-color: var(--border-hover); }
+.g-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.shell .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.g-dialog-head .g-x, .drawer-head .g-x, .panel-head .g-x { margin-left: auto; }
+.g-menu { padding-top: 44px; }
+body.app .g-menu > button.g-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; min-height: 32px; padding: 0;
+  font: 400 20px/1 var(--font); color: var(--muted); border: 1px solid var(--glass-border); border-radius: 8px; text-align: center; }
+body.app .g-menu > button.g-x:hover, body.app .g-menu > button.g-x:focus { background: var(--glass-hi); color: var(--text); }
+.pal-head { display: flex; align-items: center; gap: 8px; padding-right: 10px; border-bottom: 1px solid var(--glass-border); }
+.pal-head .pal-input { flex: 1; border-bottom: 0; }
+#dashboard-monitor > .g-x { position: sticky; top: 10px; float: right; margin: 10px 10px 0 0; z-index: 2; }
+#dashboard-monitor { position: fixed; }
+/* toasts and the banner: the message, then the X */
+.g-toast, body.app .toast, body.app .banner { display: flex; align-items: flex-start; gap: 12px; padding: 10px 10px 10px 18px; }
+/* toasts rise above the colour legend and the Busy line (they sat on both at the bottom) */
+.g-toast, body.app .toast { bottom: 124px; }
+.g-toast[hidden], body.app .toast[hidden], body.app .banner[hidden] { display: none !important; }
+.g-toast .g-toast-text, body.app .toast .g-toast-text, body.app .banner .g-toast-text { flex: 1; align-self: center; font-size: 15px; line-height: 1.45; }
+.g-toast .g-x, body.app .toast .g-x, body.app .banner .g-x { width: 30px; height: 30px; min-height: 30px; font-size: 20px; }
+body.app .banner { border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--glass-border); color: var(--amber); box-shadow: var(--depth); }
+
+/* ---------------------------------------------------------------- CJ's 2026-11-25 bugs */
+/* every agent tab reachable: the row wraps instead of scrolling sideways behind a hidden scrollbar */
+.g-tabs { flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+.g-tabs-wrap.g-more-right .g-tabs, .g-tabs-wrap.g-more-left .g-tabs, .g-tabs-wrap.g-more-left.g-more-right .g-tabs {
+  -webkit-mask-image: none; mask-image: none; }
+body.app .g-tab { font-size: 14px; padding: 9px 12px; }
+/* task text and the Waiting / Done lists: the text keeps a readable width; the buttons move to the next line instead */
+.g-list > li { flex-wrap: wrap; row-gap: 8px; }
+.g-list .g-grow { flex: 1 1 16rem; min-width: min(16rem, 100%); overflow-wrap: anywhere; }
+.g-list > li > .g-row, .g-list > li > button, .g-list > li > .g-btn { flex: none; }
+
+/* ---------------------------------------------------------------- Research Desk cited reports (v1.1.29, D140) */
+body.app .research-cite { font: 600 13px var(--font); color: var(--accent); text-decoration: none; vertical-align: super; }
+body.app .research-cite:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.app .research-quote { font-style: italic; }
+body.app .research-citations { margin: 4px 0 8px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+
+/* a plain chip is content (a purpose, a model name), not a status: Inter */
+body.app .g-chip { font: 600 14px/1.3 var(--font); }
+
+/* ---------------------------------------------------------------- the rail on short windows (an icon was squeezed to a dot) */
+body.app .rail-btn { flex: none; }
+.rail-ico { flex: none; }
+@media (max-height: 920px) {  /* tighter, but every button keeps its 44 px hit size; the rail scrolls if it must */
+  body.app .rail-btn { padding: 6px 4px; gap: 2px; }
+  body.app .rail-label { font-size: 14px; line-height: 1.2; }
+  .rail-ico { width: 18px; height: 18px; }
+}
+
+/* the drawer's sticky head was see-through (a blur), so the list scrolled under it showed through as a greyed ghost
+   ("Prospecting manager ... Open / Close" over the Agents list): it is opaque now, with a soft edge below */
+body.app .drawer-head { background: linear-gradient(var(--glass-strong), var(--glass-strong)), var(--bg);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 10px 14px -12px rgba(0, 0, 0, .55); z-index: 3; }
+:root[data-theme="light"] body.app .drawer-head { box-shadow: 0 10px 14px -12px rgba(11, 26, 24, .25); }
+/* a row's buttons that wrap to a second line sit at its right, not under the badge */
+.g-list > li > .g-btn:last-child { margin-left: auto; }
+
+/* ---------------------------------------------------------------- the top bar at narrow widths (pre-existing overflow: at
+   900 px the status pill wrapped to four lines and "Updated" and the buttons spilled over the drawer's title) */
+body.app .topbar { min-width: 0; }
+body.app .topbar-status { min-width: 0; }
+body.app .brand { flex: none; }
+@media (max-width: 1100px) {
+  body.app .topbar { gap: 12px; }
+  body.app .topbar-status .meta, body.app .palette-open kbd { display: none; }
+  body.app .palette-open { font-size: 0; gap: 0; padding: 4px 10px; }
+  body.app .palette-open .g-ico { margin: 0; width: 18px; height: 18px; }
+  body.app #overall.pill { white-space: normal; max-width: 250px; font-size: 13px; line-height: 1.2; letter-spacing: .03em; padding: 4px 10px; }
+}
+
+/* ---------------------------------------------------------------- the header marks */
+body.app .brand { gap: 12px; }
+.brand-mark { display: block; width: 30px; height: 30px; flex: none; }
+:root[data-theme="light"] .brand-mark-dark, :root:not([data-theme="light"]) .brand-mark-light { display: none; }
+
+/* ---------------------------------------------------------------- layout: the bottom of the sphere */
+/* the Busy / Speed line sat ON the colour legend (both bottom right): it moves to the bottom left, under the drawers */
+.busy-bar { position: fixed; left: calc(var(--rail-w) + 30px); bottom: 22px; z-index: 20; max-width: min(460px, calc(100vw - var(--rail-w) - 700px));
+  min-width: 220px; padding: 8px 12px; font-size: 14px; }
+.busy-bar .g-faint { font-size: 14px; }
+body.app.drawer-open .busy-bar { display: none; }  /* under the open drawer it only peeked out at the edge */
+@media (max-width: 1240px) {
+  .busy-bar { max-width: calc(100vw - var(--rail-w) - 60px); bottom: auto; top: 136px; left: calc(var(--rail-w) + 30px); }
+}
+.sphere-legend { max-width: min(640px, calc(100vw - var(--rail-w) - 60px)); }
+.centerpiece-choice { border: 1px solid var(--glass-border); border-radius: 10px; padding: 10px 14px 12px; margin: 6px 0 0; display: flex;
+  flex-wrap: wrap; gap: 8px 22px; }
+.centerpiece-choice legend { font: 600 14px var(--font); color: var(--muted); padding: 0 6px; }
+.centerpiece-choice label { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text); margin: 0; }
+@media (max-width: 760px) {
+  .busy-bar { left: 14px; right: 14px; top: auto; bottom: 84px; max-width: none; }
+}

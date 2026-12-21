@@ -1,0 +1,6 @@
+python-dotenv
+openpyxl
+faster-whisper
+sounddevice
+numpy
+piper-tts
