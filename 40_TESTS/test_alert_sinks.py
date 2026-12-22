@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import MARK_EMAIL, MARK_HC, MARK_PASSWORD, MARK_TOPIC, FakeSecretBackend  # noqa: E402
-from engine_support import config_dict, remove_fixture  # noqa: E402
+from engine_support import config_dict, home_epoch, remove_fixture  # noqa: E402
 from runtime_support import FakeClock, wait_for  # noqa: E402
 from test_heartbeat import job_dict  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
@@ -62,7 +62,7 @@ class Sinks(CoreCase):
         self.reg = self.fx.load(self.services_dict(),
                                 jobs={n: job_dict(n) for n in ("self-check", "heartbeat", "alert-dispatch", "digest")},
                                 job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 5, 28).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 5, 28))
         self.t = Transports()
         secrets = keystore.AlertSecrets(FakeSecretBackend())
         cfg = config.load(config_dict()).alerts

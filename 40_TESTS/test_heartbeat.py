@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engine_support import home_epoch  # noqa: E402
 from alert_support import MARK_HC, SECRETS, FakeSecretBackend, fake_channels  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_channels_push import FakeHttp  # noqa: E402
@@ -33,7 +34,7 @@ class Heartbeat(CoreCase):
         super().setUp()
         self.reg = self.fx.load(jobs={n: job_dict(n) for n in ("self-check", "heartbeat")},
                                 job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 12, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 12, 0))
         self.ch = fake_channels()
 
     def beats(self, c):

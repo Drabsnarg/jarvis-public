@@ -40,7 +40,8 @@ Unplug the drive, wait 1 minute, `jarvis status`; plug it back in, wait 1 minute
 
 Run the commands from `C:\` (not from T:, which is about to go away).
 
-1. `Stop-ScheduledTask -TaskName JarvisEngine`; unplug the AITOOLS drive;
+1. `jarvis stop` (from the release that has it, D176; on v1.1.42 and older, or if it does not say
+   `Jarvis has stopped`: `Stop-ScheduledTask -TaskName JarvisEngine`); unplug the AITOOLS drive;
    `Start-ScheduledTask -TaskName JarvisEngine`; wait 1 minute; `jarvis status`.
    Expect `Since Jarvis started (<now>, release v1.0.5): AITOOLS drive events: 1: not_mounted_here at <time>. Alerts raised: 0.`
 2. Wait 30 minutes, drive still out; `jarvis status` again: exactly the same line (1 event,

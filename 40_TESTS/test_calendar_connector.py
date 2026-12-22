@@ -42,12 +42,12 @@ class CalendarConnectorTests(unittest.TestCase):
     def test_fake_provider_flows_through_runtime_and_situation(self):
         fixture=temp_home();base,home,volumes=fixture.__enter__();view=RuntimeView(home,base,volumes)
         try:
-            # P13-F1 (full-codebase audit 2026-11-15): near local midnight, now+2h falls on the next
-            # local date and situation() (which queries only today) reported empty. Keep the fixture
-            # inside today's local date; the production query is unchanged.
-            local=dt.datetime.now().astimezone().tzinfo;now=dt.datetime.now(dt.timezone.utc)
+            # P13-F1 (full-codebase audit 2026-11-15): near midnight at home, now+2h falls on the next
+            # date there and situation() (which queries only today) reported empty. Keep the fixture
+            # inside today's date in the home zone the query uses (D176: not the PC's own zone).
+            home_date=lambda when:local_time(when.timestamp()).date();now=dt.datetime.now(dt.timezone.utc)
             starts=next(now+d for d in (dt.timedelta(hours=2),dt.timedelta(minutes=5),dt.timedelta())
-                        if (now+d).astimezone(local).date()==now.astimezone(local).date())
+                        if home_date(now+d)==home_date(now))
             ends=starts+dt.timedelta(minutes=30)
             view._calendar_provider=FakeCalendarProvider([dict(event("Fixture meeting",starts.isoformat(),ends.isoformat()),id="fixture-event")])
             agenda=view.calendar_agenda((starts-dt.timedelta(hours=1)).isoformat(),(ends+dt.timedelta(hours=1)).isoformat(),"America/New_York")

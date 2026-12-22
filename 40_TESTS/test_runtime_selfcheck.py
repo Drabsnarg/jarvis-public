@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engine_support import home_epoch  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import actionlog, config, control, core, registry, selfcheck  # noqa: E402
@@ -25,7 +26,7 @@ class SelfCheck(CoreCase):
         self.reg = self.fx.load(jobs={"self-check": {"function": job.function, "every_s": job.every_s, "parent": job.parent,
                                                      "runs_while_paused": job.runs_while_paused, "effects": job.effects}},
                                 job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 12, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 12, 0))
 
     def health(self, c):
         return [(r["code"], r["detail"]) for r in c.recorded if r["kind"] == "health"]

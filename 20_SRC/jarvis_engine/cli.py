@@ -2,6 +2,9 @@
 
   status                 what is running, paused, failed or held, and the last events
   pause  [--service N]   pause everything, or one service or job (logged as CJ, from the CLI)
+  stop   [--wait S]      ask the running Jarvis to end cleanly and wait until it has (45 s; D176). Held emails to
+                         the trusted list are refused. It never forces anything; Jarvis starts again at the next
+                         sign-in. Exit code 0: not running now; 1: still running, or it could not be asked
   resume [--service N]   resume everything, or one node (CJ only; a node under a paused parent is refused)
   ack    --id N          acknowledge alert N (stops its repeated pushes; logged as CJ, from the CLI)
   doctor [--report]      read-only health checks; exit code 0 when nothing is wrong. --report: one plain
@@ -46,7 +49,7 @@
                          C:\\Jarvis\\releases (the development folder is never the runtime)
 
 JARVIS_HOME must name the data root under C:\\Jarvis; the Step 2 guard checks it before anything is
-opened. pause and resume only write the durable request and its action-log row; the running core
+opened. pause, resume and stop only write the durable request and its action-log row; the running core
 does the stopping and starting at its next tick. Nothing here launches a program except `core`,
 which starts registered services through the core's fixed launcher.
 """
@@ -58,7 +61,7 @@ import subprocess
 
 from . import (acceptance, actionlog, alerts, approval_queue, backup, bench, config, control, core, dashboard, dataroot, db,
                heartbeat, keystore,
-               profiles, registry, release, report, selfcheck, tasks, team, tree)
+               profiles, registry, release, report, selfcheck, stopping, tasks, team, tree)
 
 TASK_NAME = "JarvisEngine"
 
@@ -863,7 +866,20 @@ def cmd_core(ctx, args, out, stop=None, require_release=True, channels=None):
         c.run(stop, tick_s=args.tick)
     except KeyboardInterrupt:
         _say(out, "Stopping.")
+    except Exception as ex:
+        if not c.stop_requested:
+            raise
+        # D176: CJ or an installer asked for this stop. An error code would make the logon task start Jarvis again;
+        # what did not end cleanly is counted in the core_stop row.
+        _say(out, "Stopped as asked, but not every step was clean (%s)." % type(ex).__name__)
     return EXIT_OK
+
+
+def _wait_s(text):
+    n = int(text)
+    if not stopping.WAIT_MIN_S <= n <= stopping.WAIT_MAX_S:
+        raise argparse.ArgumentTypeError("a whole number of seconds from %d to %d" % (stopping.WAIT_MIN_S, stopping.WAIT_MAX_S))
+    return n
 
 
 def main(argv=None, environ=None, allowed_base=dataroot.ALLOWED_BASE, resolver=None, reg=None, cfg=None,
@@ -880,6 +896,8 @@ def main(argv=None, environ=None, allowed_base=dataroot.ALLOWED_BASE, resolver=N
     for name in ("pause", "resume"):
         p = sub.add_parser(name)
         p.add_argument("--service", default=None)
+    p = sub.add_parser("stop")
+    p.add_argument("--wait", type=_wait_s, default=stopping.WAIT_DEFAULT_S)
     p = sub.add_parser("ack")
     p.add_argument("--id", type=int, required=True)
     p = sub.add_parser("doctor")
@@ -943,6 +961,8 @@ def main(argv=None, environ=None, allowed_base=dataroot.ALLOWED_BASE, resolver=N
         except config.ConfigError as ex:
             _say(out, "Refused: %s" % ex)
             return EXIT_REFUSED
+    if args.cmd == "stop":  # D176: before the registry and the configuration load, so a problem there cannot block it
+        return stopping.stop(dataroot.home_from_env(environ), allowed_base, resolver, lambda text: _say(out, text), args.wait)
     try:
         ctx = Ctx(environ, allowed_base, resolver, reg, cfg, code_root, secrets, task_query, backup_wiring, backup_key)
         dataroot.check(ctx.home, ctx.allowed_base, ctx.resolver)

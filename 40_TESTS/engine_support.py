@@ -11,6 +11,7 @@
   tries with a short backoff, links removed as links and never followed, leftovers reported.
 """
 import contextlib
+import datetime
 import os
 import stat
 import sys
@@ -212,6 +213,19 @@ def temp_home(sub="home"):
         yield base, os.path.join(base, sub), FakeVolumes()
     finally:
         remove_fixture(base)
+
+
+HOME_EDT = datetime.timezone(datetime.timedelta(hours=-4), "EDT")
+
+
+def home_epoch(year, month, day, hour=0, minute=0, second=0):
+    """D176: epoch seconds of a wall-clock time in Jarvis's default home zone (US Eastern), whatever zone the PC is
+    in. The product decides "07:00" in that zone, so a test's clock must too. Written with the fixed summer offset, on
+    purpose not with the product's own conversion; so only for dates in summer time."""
+    when = datetime.datetime(year, month, day, hour, minute, second, tzinfo=HOME_EDT)
+    if not (4 <= month <= 10):
+        raise ValueError("home_epoch is for April to October only")
+    return when.timestamp()
 
 
 def keep_dashboard_off(home, base, reg, resolver=None):

@@ -18,7 +18,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engine_support import config_dict, remove_fixture  # noqa: E402
+from engine_support import config_dict, home_epoch, remove_fixture  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_backup import CRYPT, JOB, KEY, tmpdir  # noqa: E402
 from deploy_support import jarvis_release as jr  # noqa: E402
@@ -35,7 +35,7 @@ class NightlyFailures(CoreCase):
         self.reg = self.fx.load({}, jobs={"backup": JOB}, job_functions=tuple(core.JOB_FUNCTIONS))
         self.local = tmpdir()
         self.addCleanup(remove_fixture, self.local)
-        self.wall = FakeClock(dt.datetime(2026, 10, 21, 1, 59).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 21, 1, 59))
 
     def make_core(self, offsite=None):
         d = config_dict()

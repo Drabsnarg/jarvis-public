@@ -3,7 +3,7 @@
   Remove the "JarvisEngine" logon task (STEP4_DESIGN section 8). CJ runs this.
 
 .DESCRIPTION
-  Stops and unregisters the task if it exists. Touches nothing else: the releases, the data in
+  Stops and unregisters the task if it exists. A running Jarvis is first asked to end cleanly. Touches nothing else: the releases, the data in
   C:\Jarvis\home and the backups stay as they are.
 
 .EXAMPLE
@@ -16,6 +16,10 @@ param()
 try {
     $removed = Uninstall-JarvisTask -Unregister {
         param($name)
+        try {
+            . (Join-Path $PSScriptRoot 'jarvis-stop-lib.ps1')
+            Request-JarvisGracefulStop -Name $name
+        } catch { Write-Host "Jarvis could not be asked to stop by itself ($($_.Exception.Message)). Emails held for your trusted list were NOT refused: one could still be sent after the next start." }
         Stop-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
         Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction Stop
     }

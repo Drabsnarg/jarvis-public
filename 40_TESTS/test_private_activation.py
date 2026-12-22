@@ -160,8 +160,6 @@ class Activation(unittest.TestCase):
     def test_notification_sync_write_cannot_interrupt_private_save_and_shutdown(self):
         local = server.GuiServer(0, self.base, runtime_view=self.view)
         server_thread = threading.Thread(target=local.serve_forever, daemon=True)
-        server_thread.start()
-
         main_read = threading.Event()
         save_call_started = threading.Event()
         notifier_waiting = threading.Event()
@@ -220,6 +218,7 @@ class Activation(unittest.TestCase):
              mock.patch.object(self.view, 'monitor_settings', return_value={}), \
              mock.patch.object(db.Store, 'connect', new=fast_notifier_connection), \
              mock.patch.object(local.telemetry, 'snapshot', return_value=snapshot):
+            server_thread.start()  # only now: a worker already inside the real snapshot would never see the fixture's
             self.assertTrue(notifier_waiting.wait(5), 'notification worker did not start')
             cfg = self.view.private_access()
             values = dict(enabled=True, port=local.server_port, origin=ORIGIN,

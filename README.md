@@ -1,5 +1,7 @@
 # Jarvis
 
+[![tests](https://github.com/Drabsnarg/jarvis-public/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Drabsnarg/jarvis-public/actions/workflows/tests.yml)
+
 Jarvis is a self-hosted personal AI assistant for Windows, built in the open by
 CJ Dreher ([Drabsnarg](https://drabsnarg.com)). It runs on your own PC as a set of
 supervised local services with a web dashboard, and it is built so you can see and

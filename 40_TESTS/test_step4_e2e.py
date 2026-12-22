@@ -17,6 +17,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engine_support import home_epoch  # noqa: E402
 from alert_support import fake_channels  # noqa: E402
 from runtime_support import FakeClock, wait_for  # noqa: E402
 from test_heartbeat import job_dict  # noqa: E402
@@ -34,7 +35,7 @@ class EndToEnd(CoreCase):
         super().setUp()
         self.reg = self.fx.load(self.services_dict(), jobs={n: job_dict(n) for n in JOBS},
                                 job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 12, 0).timestamp())  # outside quiet hours
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 12, 0))  # outside quiet hours
         self.ch = fake_channels()
 
     def advance(self, c, seconds):

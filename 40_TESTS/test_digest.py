@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import fake_channels  # noqa: E402
-from engine_support import AITOOLS_VOL  # noqa: E402
+from engine_support import AITOOLS_VOL, home_epoch  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_heartbeat import job_dict  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
@@ -36,7 +36,7 @@ class Digest(CoreCase):
         super().setUp()
         self.reg = self.fx.load(self.services_dict(), jobs={n: job_dict(n) for n in ("self-check", "digest")},
                                 job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 5, 29).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 5, 29))
         self.ch = fake_channels()
 
     def write_watcher(self, doc=WATCHER):

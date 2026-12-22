@@ -209,6 +209,7 @@ own pinned requirements; do not run it under project-only write authority.
 
 | Symptom / operation | Supported reference or diagnostic |
 |---|---|
+| Stop Jarvis cleanly | `stop` command (D176, `jarvis_engine/stopping.py`): asks the running core, waits for its process to end, never forces it. Its answers and exit codes are listed at the top of that file; the last `core_stop` row says `requested` and counts what did not end cleanly |
 | GUI port busy | Launcher refuses sharing; choose a spare development port. Do not stop unrelated processes |
 | Red AITOOLS label / missing projects | Verify actual mount and exact label; linked/archive/outside-root documents intentionally refuse. Do not relax the guard |
 | Runtime disconnected | Development view has no `JARVIS_HOME`; installed state needs verified release/data root and running core. Avoid setting home merely to connect a dev GUI |

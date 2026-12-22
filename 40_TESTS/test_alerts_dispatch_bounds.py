@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import fake_channels  # noqa: E402
-from engine_support import config_dict  # noqa: E402
+from engine_support import config_dict, home_epoch  # noqa: E402
 from runtime_support import FakeClock, wait_for  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import actionlog, alerts, config, control, core  # noqa: E402
@@ -31,7 +31,7 @@ class Bounds(CoreCase):
     def setUp(self):
         super().setUp()
         self.reg = self.fx.load(self.services_dict(), jobs={"dispatch": DISPATCH}, job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 20, 12, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 20, 12, 0))
         self.ch = fake_channels()
 
     def pause_from_cj(self):

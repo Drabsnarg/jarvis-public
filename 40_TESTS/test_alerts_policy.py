@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from engine_support import home_epoch  # noqa: E402
 from alert_support import FakeChannels, FakeEmail, FakePush  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_alerts_model import CFG, Base  # noqa: E402
@@ -13,7 +14,7 @@ from jarvis_engine import alerts  # noqa: E402
 
 
 def at(hour, minute=0):
-    return FakeClock(dt.datetime(2026, 10, 19, hour, minute).timestamp())  # local time
+    return FakeClock(home_epoch(2026, 10, 19, hour, minute))  # Jarvis's home time
 
 
 class Policy(Base):

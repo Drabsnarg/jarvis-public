@@ -34,7 +34,7 @@ class TeamCase(unittest.TestCase):
         self.log = actionlog.ActionLog(self.conn, team.MEMBERS)
         self.cfg = config.load(team_config(ai_step=False, **self.cfg_kw))
         self.s = self.cfg.prospecting
-        self.wall = FakeClock(dt.datetime.now().replace(hour=12,minute=0,second=0,microsecond=0).timestamp())  # ordinary workflow fixture runs outside quiet hours
+        self.wall = FakeClock(dt.datetime.now(dt.timezone.utc).replace(hour=17,minute=0,second=0,microsecond=0).timestamp())  # ordinary workflow fixture runs outside quiet hours
         for n, chain in ((MANAGER, [[MANAGER, 0], ["jarvis", 0]]), (FINDER, [[FINDER, 0], [MANAGER, 0], ["jarvis", 0]]),
                          (MAKER, [[MAKER, 0], [MANAGER, 0], ["jarvis", 0]])):
             set_limits(self.conn, n, chain)

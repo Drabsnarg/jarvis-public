@@ -39,6 +39,30 @@ and you do not need to follow those paths.
 - Do not weaken a safety check, an approval step or a test to make something
   pass.
 
+## Run the whole test suite
+
+Commit your change first: the suite runs on a throwaway clone of your last
+commit, in your TEMP folder, and removes it afterwards. No package, account,
+model or key is needed. Expect it to take well over half an hour.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File 30_SCRIPTS\run-test-suite.ps1 -Log 70_LOGS\suite.txt -CopyName mine
+```
+
+The last lines of the log give the count and the exit code; 0 means every test
+that ran passed. GitHub runs the same command for each push and pull
+request.
+
+- **Skipped tests** are listed with their reason. Usual ones: a check that needs
+  administrator rights for symbolic links, live checks that are off by
+  default, and one that reads the maintainer's older Git history.
+- Microsoft Edge is needed for the browser tests.
+- TEMP must be a plain folder on `C:` written in full. If it contains a short
+  name such as `RUNNER~1`, set TEMP and TMP to the long path first.
+- After changing code under `20_SRC`, run
+  `python -I -B 30_SCRIPTS\repin_services.py --write`: Jarvis refuses to start a
+  service whose files differ from its approved fingerprint.
+
 ## Secrets and personal data
 
 Never commit API keys, tokens, passwords, `.env` files, databases, logs or real

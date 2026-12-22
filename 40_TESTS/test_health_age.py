@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engine_support import temp_home  # noqa: E402
+from engine_support import home_epoch, temp_home  # noqa: E402
 from runtime_support import FakeClock, FixtureCode  # noqa: E402
 from jarvis_engine import actionlog, db, scheduler, selfcheck  # noqa: E402
 
@@ -77,7 +77,7 @@ class ClockJump(unittest.TestCase):
         jobs = {"check": {"function": "f", "every_s": 300, "parent": "jarvis", "effects": "none"},
                 "daily": {"function": "g", "daily": "07:00", "parent": "jarvis", "effects": "none"}}
         self.reg = self.fx.load({}, jobs=jobs, job_functions=("f", "g"))
-        self.wall = FakeClock(dt.datetime(2026, 10, 20, 12, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 20, 12, 0))
         self.mono = FakeClock(5000.0)
         log = actionlog.ActionLog(self.conn, ["jarvis", "check", "daily"])
         self.sched = scheduler.Scheduler(self.conn, self.reg, {"f": lambda c: self.ran.append("check"),

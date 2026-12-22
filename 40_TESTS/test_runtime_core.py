@@ -22,7 +22,7 @@ from jarvis_engine import actionlog, control  # noqa: E402
 
 SRC = Path(__file__).resolve().parents[1] / "20_SRC"
 RUNTIME = ["registry.py", "launcher.py", "jobobject.py", "supervisor.py", "core.py", "control.py", "scheduler.py",
-           "tree.py", "approvals.py", "actionlog.py", "selfcheck.py", "cli.py"]
+           "tree.py", "approvals.py", "actionlog.py", "selfcheck.py", "cli.py", "stopping.py"]
 WRITE_CALLS = {"remove", "unlink", "rename", "replace", "mkdir", "makedirs", "rmdir", "rmtree", "copyfile", "copy",
                "copy2", "move", "truncate", "chmod", "symlink", "link", "system", "startfile"}
 PATH_WRITES = {"write_text", "write_bytes", "touch", "symlink_to", "hardlink_to", "unlink", "rmdir", "mkdir"}

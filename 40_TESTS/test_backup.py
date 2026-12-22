@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import FakeChannels, FakeEmail, FakePush, FakeSecretBackend  # noqa: E402
-from engine_support import AITOOLS_VOL, C_VOL, FakeVolumes, config_dict, remove_fixture, temp_home  # noqa: E402
+from engine_support import AITOOLS_VOL, C_VOL, FakeVolumes, config_dict, home_epoch, remove_fixture, temp_home  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_engine_dataroot import junction  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
@@ -309,7 +309,7 @@ class NightlyJob(CoreCase):
         d = config_dict()
         d["backup"] = {"local_dir": self.local, "keep": 14}
         self.cfg = config.load(d)
-        self.wall = FakeClock(dt.datetime(2026, 10, 21, 1, 59).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 21, 1, 59))
 
     def at_two(self, c):
         c.tick()
@@ -404,7 +404,7 @@ class Commands(CoreCase):
             log = actionlog.ActionLog(conn, ["jarvis"])
             a = [x for x in alerts.listing(conn, ("open",)) if x["code"] == "test_critical"][0]
             self.assertEqual(a["level"], "critical")
-            wall = FakeClock(dt.datetime(2026, 10, 21, 12, 0).timestamp())
+            wall = FakeClock(home_epoch(2026, 10, 21, 12, 0))
             push, email = FakePush(), FakeEmail()
             d = alerts.Dispatcher(conn, log, FakeChannels(email=email, push=push), self.cfg.alerts, wall=wall)
             d.run()

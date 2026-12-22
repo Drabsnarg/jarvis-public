@@ -34,7 +34,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import FakeChannels, FakeSecretBackend, fake_channels  # noqa: E402
-from engine_support import config_dict  # noqa: E402
+from engine_support import config_dict, home_epoch  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_alerts_model import CFG, Base  # noqa: E402
 from test_alerts_policy import at  # noqa: E402
@@ -470,7 +470,7 @@ class CoreWithFullCap(Isolated, CoreCase):
         self.reg = self.fx.load(self.services_dict(), jobs=dict(JOBS, dispatch={
             "function": "alert_dispatch", "every_s": 30, "parent": "jarvis", "effects": "alerts"}),
             job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 20, 12, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 20, 12, 0))
 
     def test_pause_applies_on_the_first_tick_with_the_cap_full(self):
         ch = fake_channels()
@@ -545,7 +545,7 @@ class CoreWithFullCap(Isolated, CoreCase):
 
     def test_a_busy_digest_is_not_counted_as_a_failed_try(self):
         ch = fake_channels()
-        self.wall = FakeClock(dt.datetime(2026, 10, 21, 6, 59, 30).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 21, 6, 59, 30))
         c = self.new_core(wall=self.wall, channels=ch, cfg=config.load(config_dict()))
         c.tick()
         self.assertTrue(c.settle(10))

@@ -28,7 +28,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engine_support import FakeKeyBackend, forbid_network_and_spawn, remove_fixture, temp_home  # noqa: E402
+from engine_support import FakeKeyBackend, forbid_network_and_spawn, home_epoch, remove_fixture, temp_home  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_agents import agent_cfg  # noqa: E402
 from test_local_lane import FakeLocal  # noqa: E402
@@ -314,7 +314,7 @@ class CoreWork(unittest.TestCase):
             fake = FakeLocal("Here is the plan.")
             eng = wrapper.Engine(config.load(agent_cfg()), store, pause.PauseSwitch(store), KeyStore(FakeKeyBackend({})),
                                  transport=lambda *a: (500, b""), runner=lambda *a: (1, ""), local_transport=fake)
-            wall = FakeClock(dt.datetime(2026, 10, 29, 9, 0).timestamp())
+            wall = FakeClock(home_epoch(2026, 10, 29, 9, 0))
             c = core.Core(home, tiny_registry(), allowed_base=base, resolver=vols, clock=FakeClock(), wall=wall,
                           cfg=config.load(), grace_s=1.0, jobs={}, models_engine=eng)
             with store.connect() as conn:  # a task left running by an earlier core

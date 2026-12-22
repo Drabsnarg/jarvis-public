@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from engine_support import temp_home  # noqa: E402
+from engine_support import home_epoch, temp_home  # noqa: E402
 from runtime_support import FakeClock, FixtureCode  # noqa: E402
-from jarvis_engine import actionlog, control, core, db, scheduler  # noqa: E402
+from jarvis_engine import actionlog, control, core, db  # noqa: E402
 
 
 class Sched(unittest.TestCase):
@@ -16,7 +16,7 @@ class Sched(unittest.TestCase):
         self.fx = FixtureCode()
         self._home = temp_home()
         self.base, self.home, self.vols = self._home.__enter__()
-        self.wall = FakeClock(dt.datetime(2026, 10, 19, 5, 0, 0).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 19, 5, 0, 0))
         self.calls = []
         self.cores = []
 
@@ -91,7 +91,7 @@ class Sched(unittest.TestCase):
         self.wall.advance(2)
         c.tick()
         self.assertEqual(len(self.calls), 1)
-        self.assertEqual(scheduler.next_daily("06:00", self.wall()) - self.wall(), 86400 - 1)
+        self.assertEqual(c.sched.state("morning")["next_due"] - self.wall(), 86400 - 1)  # D176: what the core itself uses
         self.wall.advance(3 * 86400)  # three days down
         c.tick()
         self.assertEqual(len(self.calls), 2)

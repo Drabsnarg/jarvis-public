@@ -53,6 +53,7 @@ JOB_FUNCTIONS = {"selfcheck": selfcheck.run,  # the core's fixed job table (regi
 
 # Diagnostic copies only; the append-only SQLite action log retains every event.
 RECORDED_EVENT_LIMIT = 1024
+WORKERS_CLOSE_S = 10.0  # D176: one limit for all workers together at shutdown (it was 10 s for each of nine)
 
 
 class RecentEvents:
@@ -108,6 +109,8 @@ class Core:
         self.cfg = cfg if cfg is not None else config.load()
         self.tree = tree.Tree(self.cfg, reg)
         self.backup = backup  # D30 backup.Wiring (key reader, pinned cipher tool); None = no backup possible
+        self.run_rec = None  # D176: this run's id, pid and start time, written at start() so it can be asked to stop
+        self.stop_requested = False  # D176: this run was asked to stop from outside (stopping.stop)
         self.connectors = connectors  # D33 part 8: read-only digest connectors (None = not connected, as shipped)
         self.project_dispatcher = None
         self.backup_worker = None  # made at start(); the backup pass runs there
@@ -238,6 +241,7 @@ class Core:
         self.store = db.Store(self.home, self.allowed_base, self.resolver)
         self.conn = self.store.open()
         self.alog = actionlog.ActionLog(self.conn, self.tree.nodes())
+        self._record_run()  # D176: before anything slow, so a stop can be asked while Jarvis is still starting
         alerts.clear_network_stuck(self.conn)  # a report left by an earlier run: its workers ended with it
         self.dispatch_worker = worker.Worker("alert-dispatch", self.store.open)
         self.backup_worker = worker.Worker("backup", self.store.open)
@@ -295,6 +299,29 @@ class Core:
                 else:
                     self.sup.start(name, "core", "core_start")  # refused and logged if paused
         return self
+
+    def _record_run(self):
+        try:
+            from . import stopping
+            rec = stopping.new_run()
+            stopping.write_run(self.conn, rec)
+            self.run_rec = rec
+        except Exception as ex:  # Jarvis still starts; it can then only be stopped the old way
+            self.log("run", "jarvis", "core", code="core_run_error", detail=type(ex).__name__)
+            try:  # an earlier run's record must not stay: with its old stop request it would read as "stopping"
+                self.conn.execute("DELETE FROM engine_state WHERE key = 'core_run'")
+            except Exception:
+                pass  # trusted emails are then refused, never sent wrongly
+
+    def _stop_asked(self):
+        """D176: True once this very run was asked to stop. An unreadable answer is asked again at the next tick."""
+        if not self.stop_requested and self.run_rec is not None and self.conn is not None:
+            from . import stopping
+            try:
+                self.stop_requested = stopping.asked(self.conn, self.run_rec)
+            except Exception:
+                pass
+        return self.stop_requested
 
     def _chat_report(self):
         try:
@@ -448,6 +475,9 @@ class Core:
     def _write_status(self):
         """What the CLI and the GUI read: the tick time, and each service's state when it changes."""
         control.write_core_tick(self.conn)
+        if self.run_rec is not None:
+            from . import stopping
+            stopping.keep_run(self.conn, self.run_rec)
         for name, st in self.sup.status().items():
             row = (st["state"], st["pid"], st["restarts"], st["last_exit"])
             if self._status_seen.get(name) != row:
@@ -494,17 +524,19 @@ class Core:
         self._eff_prev = eff
 
     def run(self, stop, tick_s=1.0):
-        """Tick until `stop` (a threading.Event) is set; always stops every service at the end.
+        """Tick until `stop` (a threading.Event) is set or this run is asked to stop (D176); always stops every
+        service at the end.
         Starts the core on this thread if needed (its DB connection belongs to one thread)."""
         self.tick_s = tick_s
         try:
             if self.conn is None:
                 self.start()
-            while not stop.is_set():
+            while not stop.is_set() and not self._stop_asked():
                 self.tick()
                 stop.wait(tick_s)
         except BaseException as ex:
             # L1: the failure that ended the run stays the visible error; a failed cleanup rides on it
+            self._stop_asked()  # D176: asked while this tick failed: the caller must not have it started again
             try:
                 self.shutdown()
             except BaseException as cleanup:
@@ -518,8 +550,10 @@ class Core:
 
     def shutdown(self):
         """L1: every step is tried whatever an earlier one raised, and the DB always closes. The
-        first failure is raised at the end, carrying the later ones as notes."""
+        first failure is raised at the end, carrying the later ones as notes.
+        D176: the workers share one limit (WORKERS_CLOSE_S), and the core_stop row counts what did not end cleanly."""
         failures = []
+        busy = []
 
         def attempt(step, *args, **kwargs):
             try:
@@ -536,8 +570,13 @@ class Core:
             attempt(w.request_stop)
         if self.project_dispatcher is not None:
             attempt(self.project_dispatcher.close, self.conn)
-        for w in workers:
-            attempt(w.close, timeout=10.0)  # after its current pass; it closes its own connection
+        def close_worker(w, left):
+            if w.close(timeout=left) is False:  # its pass is still running; it is cut off when the process ends
+                busy.append(w)
+
+        end = time.monotonic() + WORKERS_CLOSE_S
+        for w in workers:  # after its current pass; it closes its own connection
+            attempt(close_worker, w, max(0.0, end - time.monotonic()))
         if self.sup is not None:
             attempt(self.sup.stop_all, "core", "core_stop", then="stopped")
         if self.conn is not None:
@@ -545,7 +584,9 @@ class Core:
             if self.sup is not None:
                 attempt(write_final_status)
             attempt(self.conn.execute, "DELETE FROM engine_state WHERE key = ?", (control.CORE_TICK_KEY,))
-            attempt(self.log, "core_stop", "jarvis", "core")
+            self._stop_asked()  # asked while the steps above ran (after a crash, say): it must not be started again
+            unclean = "failed=%d,busy=%d" % (len(failures), len(busy)) if failures or busy else ""
+            attempt(self.log, "core_stop", "jarvis", "core", code="requested" if self.stop_requested else "", detail=unclean)
             attempt(self.conn.close)
             self.conn = None
         if failures:

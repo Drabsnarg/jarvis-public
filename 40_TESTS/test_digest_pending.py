@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import fake_channels  # noqa: E402
-from engine_support import config_dict  # noqa: E402
+from engine_support import config_dict, home_epoch  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import actionlog, alerts, config, core, digest  # noqa: E402
@@ -27,7 +27,7 @@ class Pending(CoreCase):
     def setUp(self):
         super().setUp()
         self.reg = self.fx.load({}, jobs={"digest": DIGEST}, job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 20, 6, 59).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 20, 6, 59))
         self.ch = fake_channels()
 
     def core(self):
@@ -105,14 +105,14 @@ class Pending(CoreCase):
         c.tick()
         alerts.set_setting(c.conn, c.alog, "live_production", True, "cj_gui")
         self.at(c, 60)
-        self.wall.t = dt.datetime(2026, 10, 20, 23, 59, 30).timestamp()
+        self.wall.t = home_epoch(2026, 10, 20, 23, 59, 30)
         self.clock.advance(1)
         c.tick()
         alerts.set_setting(c.conn, c.alog, "live_production", False, "cj_gui")
         self.at(c, 60)  # 00:00:30 the next day: yesterday's digest is not sent now
         self.assertEqual(len(self.ch.email.sent), 0)
         self.assertIn("expired", self.codes(c))
-        self.wall.t = dt.datetime(2026, 10, 21, 7, 0, 5).timestamp()
+        self.wall.t = home_epoch(2026, 10, 21, 7, 0, 5)
         self.clock.advance(1)
         c.tick()
         self.assertEqual(len(self.ch.email.sent), 1, "the next morning's digest goes as usual")

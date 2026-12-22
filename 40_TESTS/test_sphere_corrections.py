@@ -14,14 +14,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_sphere_grants import Case, Script
 from test_sphere_chat import ChatCase
 from test_deploy_ps import shells
-from engine_support import remove_fixture
+from engine_support import home_epoch, remove_fixture
 from jarvis_engine import actionlog, agent_work, agents, alerts, backup, chat, config, grants, launcher, page_requests, worker
 from jarvis_gui import runtime
 
 REPO = Path(__file__).resolve().parents[1]
 # A109D (CJ approved): a fixed daytime clock for the dispatch tests; the real clock put them inside the
 # default quiet hours (22:00-07:00) at night, where non-critical notices are held and the tests failed.
-NOON = lambda: dt.datetime(2026, 10, 29, 12).timestamp()  # noqa: E731
+NOON = lambda: home_epoch(2026, 10, 29, 12)  # noqa: E731
 
 
 class AgentCorrections(Case):
@@ -104,7 +104,7 @@ class AgentCorrections(Case):
         agents.create(self.conn, self.log, self.ah, {'name': 'readyone', 'schedule': {'kind': 'interval', 'minutes': 60, 'task': 'Ready'}}, 'cj_gui')
         grants.give(self.conn, self.log, 'readyone', 'use_ai', {}, 'cj_gui')
         c = self.task_core()
-        c.wall=lambda: dt.datetime(2026,10,29,23).timestamp()
+        c.wall=lambda: home_epoch(2026,10,29,23)
         agents.edit(self.conn,self.log,self.ah,'readyone',{'quiet':{'from':'00:00','to':'00:01'}},'cj_gui')
         with mock.patch('jarvis_engine.wrapper.call', Script(['Done', 'Done'])):
             agent_work.apply(c)
@@ -161,7 +161,7 @@ class AgentCorrections(Case):
         outcomes = iter(['failed', 'sent'])
         sinks = SimpleNamespace(email=SimpleNamespace(send=lambda *a: sent.append('email') or 'sent'),
             push=SimpleNamespace(send=lambda *a, **kw: sent.append('push') or next(outcomes)))
-        now = [dt.datetime(2026, 10, 29, 12).timestamp()]
+        now = [home_epoch(2026, 10, 29, 12)]
         d = alerts.Dispatcher(self.conn, self.log, sinks, config.load().alerts, wall=lambda: now[0])
         self.assertEqual(d.run()['failed'], 1)
         self.assertEqual(alerts.get(self.conn, aid)['state'], 'open')

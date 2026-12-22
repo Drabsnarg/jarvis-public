@@ -28,7 +28,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import FakeSecretBackend, fake_channels  # noqa: E402
-from engine_support import config_dict  # noqa: E402
+from engine_support import config_dict, home_epoch  # noqa: E402
 from runtime_support import FakeClock  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import actionlog, channels, config, control, core, keystore  # noqa: E402
@@ -186,7 +186,7 @@ class SlowJobs(CoreCase):
     def setUp(self):
         super().setUp()
         self.reg = self.fx.load(self.services_dict(), jobs=JOBS, job_functions=tuple(core.JOB_FUNCTIONS))
-        self.wall = FakeClock(dt.datetime(2026, 10, 21, 6, 59, 30).timestamp())
+        self.wall = FakeClock(home_epoch(2026, 10, 21, 6, 59, 30))
         self.ch = fake_channels()
         self.gate, self.entered = threading.Event(), threading.Event()
         self.addCleanup(self.gate.set)

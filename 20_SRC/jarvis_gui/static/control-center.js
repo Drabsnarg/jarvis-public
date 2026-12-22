@@ -195,7 +195,8 @@
     fb.appendChild(el("h4", "", "Emails to your trusted list"));
     // plan audit r7 L4: say what stops a waiting email, and what does not
     fb.appendChild(el("p", "g-muted", "A waiting email is stopped for good by Undo, Stop everything, turning \"" + FR_NAMES.trusted_send +
-      "\" off, removing the address, turning Agents, Mail or Sending off, or pausing, stopping or changing that agent. " +
+      "\" off, removing the address, turning Agents, Mail or Sending off, stopping Jarvis with its stop command or installing a new version, or pausing, " +
+      "stopping or changing that agent. " +
       "\"Auto-send to me\" does not affect it."));
     if (!(fr.held || []).length) fb.appendChild(el("p", "g-muted", "None yet."));
     else {

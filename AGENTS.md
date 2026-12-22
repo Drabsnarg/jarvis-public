@@ -17,6 +17,7 @@ The builder is Claude Code. You did not write this code, so do not assume it is 
 - Trace what the code actually does. Do not review by file names or by what the handoff claims.
 - Run it and run the tests yourself. Passing tests only prove what they cover; say what they do not cover.
 - Previous PASS reports, handoffs, comments and README text are evidence, not proof. Re-check them.
+- A handoff follows `10_DOCS/HANDOFF_TEMPLATE.md` (D176) and is short on purpose: follow its links, and check each row of its Proof table yourself.
 - Look for: wrong behavior, missing error handling, unsafe operations (deletes, overwrites, credentials in code), hard-coded paths or drive letters, claims in the handoff that are not true.
 
 ## Evidence

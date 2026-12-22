@@ -12,6 +12,7 @@ and its switch are freedoms.py (CJ-only, OFF and empty by default). Life of one 
                                          on the list; no cc / bcc / reply_to / from / headers; size limits; no CR/LF)
                   area_off               the Control Center's Agents, Mail or Sending area is not On (plan audit r6 M1)
                   paused                 Jarvis is paused
+                  stopping               Jarvis was asked to stop (D176)
                   per_run_limit          PER_RUN (3) emails already held in this run
                   memory_run_no_auto_send (and the other memory_facts.outbound_refusal codes) the run holds memory facts
                   permission_trusted_send_scope  the central permission layer refused
@@ -36,6 +37,7 @@ Once a row is final (undone, sent, uncertain, refused) its body is blanked (plan
 The action log never holds the address or the body (privacy); the dashboard shows a held row with a short preview.
 """
 import functools
+import json
 import re
 import threading
 import time
@@ -196,6 +198,16 @@ def hold(conn, log, *, agent, task_id, account, to, subject, body, run_sent=0, c
     return {"status": "held", "id": ident, "to": to, "release_at": release_at}
 
 
+def _stopping(conn):
+    """D176: the recorded run was asked to stop (stopping.py's two keys; plain SQL, because that module's psutil must
+    stay out of the read-only services). An unreadable record counts as not stopping: nothing can have asked it."""
+    keys = dict(conn.execute("SELECT key, value FROM engine_state WHERE key IN ('core_run', 'stop_request')"))
+    try:
+        return "stop_request" in keys and json.loads(keys["core_run"])["run"] == keys["stop_request"]
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def _hold_locked(conn, log, *, agent, task_id, account, to, subject, body, run_sent, ctx, clock):
     """Every hold check and the INSERT, inside hold()'s one transaction (BEGIN IMMEDIATE): a withdrawal (control.withdraws)
     is serialized either wholly before (the checks see it) or wholly after (it refuses the new row)."""
@@ -215,6 +227,8 @@ def _hold_locked(conn, log, *, agent, task_id, account, to, subject, body, run_s
         raise _refuse(None, "area_off", agent)  # plan audit r6 M1: Agents, Mail and Sending must all be On
     if control.paused(conn, "jarvis"):
         raise _refuse(None, "paused", agent)
+    if _stopping(conn):
+        raise _refuse(None, "stopping", agent)  # D176: Jarvis was asked to stop; CJ could not press Undo in time
     held = conn.execute("SELECT COUNT(*) FROM trusted_hold WHERE task_id=?", (task_id,)).fetchone()[0] \
         if task_id is not None else 0
     if max(held, run_sent if type(run_sent) is int else PER_RUN) >= PER_RUN:

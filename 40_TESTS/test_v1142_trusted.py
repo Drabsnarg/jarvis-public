@@ -185,6 +185,16 @@ class Hold(Base):
                 autonomy.set_level(self.conn, self.log, area, "on", "cj_gui")
         self.hold()
 
+    def test_asked_to_stop(self):
+        # D176 (plan audit r2 M2): held after the request, it would go out after the next start, past its Undo
+        control._put(self.conn, "core_run", '{"pid": 1, "run": "r1", "started": 1.0}')
+        control._put(self.conn, "stop_request", "r1")
+        self.refused("stopping")
+        self.release(after=3000)
+        self.assertEqual(sends(self.transport), [])
+        control._put(self.conn, "core_run", '{"pid": 1, "run": "r2", "started": 1.0}')
+        self.hold()
+
     def test_paused(self):
         control.pause(self.conn, "all", "cj_gui", ["jarvis"])
         self.refused("paused")
@@ -1179,7 +1189,7 @@ class Push(Base):
         from test_alerts_model import CFG
         from jarvis_engine import alerts
         self.email, self.push = FakeEmail(), FakePush()
-        noon = FakeClock(dt.datetime.now().replace(hour=12, minute=0, second=0, microsecond=0).timestamp())
+        noon = FakeClock(dt.datetime.now(dt.timezone.utc).replace(hour=17, minute=0, second=0, microsecond=0).timestamp())  # midday at home
         return alerts.Dispatcher(self.conn, self.log, FakeChannels(email=self.email, push=self.push), CFG, wall=noon)
 
     def test_the_real_dispatcher_sends_one_push_no_email_no_address(self):

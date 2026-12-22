@@ -17,7 +17,7 @@
         "jarvis_gui",
         "jarvis_services"
       ],
-      "sha256": "b53fbba53ed15f9289986683d55e61a4bdefa8bdfc792ed0a7c5743db109ac68",
+      "sha256": "6828e9bc349f19418295913da7135c8107a5205990d529ad0ef5b41e4ea359d4",
       "parent": "jarvis",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -44,7 +44,7 @@
         "jarvis_services",
         "psutil"
       ],
-      "sha256": "828f38e386bde89b6dddb4e72a6d0918570c2c40f19bde8ccff28eba80f02e5d",
+      "sha256": "d0a0ee79392365864aed7df70d86ecc3d4c578c10725a032bac289bcf45a6257",
       "parent": "jarvis",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -66,7 +66,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "jarvis",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -86,7 +86,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "jarvis",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -109,7 +109,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "prospecting-manager",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -130,7 +130,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "prospecting-manager",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -150,7 +150,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "jarvis",
       "data_class": "sensitive",
       "cap_per_day": 0,
@@ -171,7 +171,7 @@
         "jarvis_engine",
         "jarvis_services"
       ],
-      "sha256": "4975c68d76c2a6e84a04cade03f878148b9da9b515d535bca353beeb67e531f1",
+      "sha256": "3822bf87292ade7f5af33d19a438ef61b4aabe27d554da874f23e4f79dd7a350",
       "parent": "jarvis",
       "data_class": "public",
       "cap_per_day": 0,

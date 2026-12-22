@@ -458,14 +458,24 @@ function Format-JarvisRollbackResult {
 }
 
 function Stop-JarvisEngineTask {
-    <# The real -StopEngine: stop the logon task if it is installed and wait (60 s) until it is not running. #>
-    param([string]$Name = 'JarvisEngine')
+    <# The real -StopEngine: stop the logon task if it is installed and wait (60 s) until it is not running.
+       D176: a running Jarvis is first asked to end cleanly (at most 60 s, never throws); the task is then
+       stopped whatever came of that. #>
+    param([string]$Name = 'JarvisEngine', [int]$AskSeconds = 60, [int]$StopSeconds = 60)
     $t = Get-ScheduledTask -TaskName $Name -ErrorAction SilentlyContinue
     if (-not $t) { return }
-    Stop-ScheduledTask -TaskName $Name -ErrorAction Stop
-    $end = (Get-Date).AddSeconds(60)
+    try {
+        . (Join-Path $PSScriptRoot 'jarvis-stop-lib.ps1')  # here: loading this library itself runs nothing (test_deploy_ps)
+        Request-JarvisGracefulStop -Name $Name -LimitSeconds $AskSeconds
+    } catch { Write-Host "Jarvis could not be asked to stop by itself ($($_.Exception.Message)). Its task is stopped the usual way now. Emails held for your trusted list were NOT refused: one could still be sent after the next start." }
+    try { Stop-ScheduledTask -TaskName $Name -ErrorAction Stop } catch {
+        # Jarvis ended by itself, so there may be nothing left to stop; a task still running is a real failure
+        if ((Get-ScheduledTask -TaskName $Name).State -eq 'Running') { throw }
+        Write-Host "The $Name task was already stopped ($($_.Exception.Message))."
+    }
+    $end = (Get-Date).AddSeconds($StopSeconds)
     while ((Get-ScheduledTask -TaskName $Name).State -eq 'Running') {
-        if ((Get-Date) -gt $end) { Stop-JarvisStep 'DEPLOY' 'D6 stop' "the $Name task did not stop within 60 s" }
+        if ((Get-Date) -gt $end) { Stop-JarvisStep 'DEPLOY' 'D6 stop' "the $Name task did not stop within $StopSeconds s" }
         Start-Sleep -Milliseconds 500
     }
 }

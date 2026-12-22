@@ -20,7 +20,7 @@ def _row_words(r):
         "start": "started",
         "restart": "restarted after a short wait",
         "exit": "stopped unexpectedly (exit code %s)" % r["exit_code"],
-        "stop": "was stopped (%s)" % (code or "asked to"),
+        "stop": "was asked to stop" if code == "requested" else "was stopped (%s)" % (code or "asked to"),
         "failed": "Jarvis stopped restarting it",
         "refuse": "a start was refused (%s)" % code,
         "run": "finished a run (%s)" % code,

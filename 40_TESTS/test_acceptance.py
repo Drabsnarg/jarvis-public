@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from alert_support import FakeSecretBackend, fake_channels  # noqa: E402
-from engine_support import config_dict, temp_home  # noqa: E402
+from engine_support import config_dict, home_epoch, temp_home  # noqa: E402
 from runtime_support import FakeClock, only_launcher_spawns, wait_dead, wait_for  # noqa: E402
 from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import (acceptance, actionlog, alerts, cli, config, control, core, keystore, launcher,  # noqa: E402
@@ -38,7 +38,7 @@ class Commands(CoreCase):
         super().setUp()
         self.reg = self.fx.load(self.services_dict(), jobs={"dispatch": DISPATCH}, job_functions=tuple(core.JOB_FUNCTIONS))
         self.cfg = config.load(config_dict())
-        self.wall = FakeClock(dt.datetime(2026, 10, 21, 12, 0).timestamp())  # outside quiet hours
+        self.wall = FakeClock(home_epoch(2026, 10, 21, 12, 0))  # outside quiet hours
         self.ch = fake_channels()
 
     def cli(self, *argv, reg=None):
