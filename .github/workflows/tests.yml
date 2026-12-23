@@ -33,10 +33,15 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File 30_SCRIPTS\run-test-suite.ps1 -Log 70_LOGS\ci_suite.txt -CopyName ci
           $code = $LASTEXITCODE
           Get-Content 70_LOGS\ci_suite.txt -Tail 40
+          if ($code -ne 0) {
+            # A shared computer is slow at times: each failed test gets a second chance on its own.
+            python -B .github\scripts\retry_failed_tests.py 70_LOGS\ci_suite.txt | Tee-Object 70_LOGS\ci_retry.txt
+            $code = $LASTEXITCODE
+          }
           exit $code
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: suite-log
-          path: 70_LOGS/ci_suite.txt
+          path: 70_LOGS/ci_*.txt

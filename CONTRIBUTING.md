@@ -51,7 +51,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File 30_SCRIPTS\run-test-suite.ps
 
 The last lines of the log give the count and the exit code; 0 means every test
 that ran passed. GitHub runs the same command for each push and pull
-request.
+request. Its computer
+is slow at times, so there a failed test is run again on its own, up to twice;
+one that still fails keeps the run red.
 
 - **Skipped tests** are listed with their reason. Usual ones: a check that needs
   administrator rights for symbolic links, live checks that are off by
