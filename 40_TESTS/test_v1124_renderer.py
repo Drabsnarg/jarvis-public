@@ -160,6 +160,8 @@ class RealProbe(unittest.TestCase):
     def test_the_real_probe_reads_a_renderer_string(self):
         got = bs.probe_renderer(bs.CPU_FLAGS)
         self.assertIn("SwiftShader", got or "", got)
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            self.skipTest("GitHub's computer has no graphics card; the software half of this check ran")
         hw = bs.probe_renderer(bs.GPU_FLAGS)
         self.assertTrue(hw, "the hardware-path probe read no renderer")
         print("RENDERER PROBE gpu-flags=%r hardware=%s" % (hw, bs.is_hardware(hw)), flush=True)

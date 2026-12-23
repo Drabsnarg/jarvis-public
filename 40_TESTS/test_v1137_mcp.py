@@ -132,7 +132,11 @@ class StdioClient(unittest.TestCase):
     def test_server_requests_are_refused_and_ping_answered(self):
         s = self.session("server_request")
         self.assertEqual(s.call_tool("echo", {"text": "x"})["content"][0]["text"], "x")
-        answers = {r["response_to"]: r for r in received(self.state) if "response_to" in r}
+        answers, until = {}, time.monotonic() + 10  # the server reads the two answers after it sent its own; a slow PC lags
+        while len(answers) < 2 and time.monotonic() < until:
+            time.sleep(0.05)
+            answers = {r["response_to"]: r for r in received(self.state) if "response_to" in r}
+        self.assertEqual(sorted(answers), ["srv-1", "srv-2"])
         self.assertEqual(answers["srv-1"]["error"]["code"], -32601, "no sampling: the server cannot use Jarvis's model")
         self.assertEqual(answers["srv-2"]["result"], {})
 

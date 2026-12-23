@@ -13,6 +13,8 @@ measured CJ's live dashboard before and after (70_LOGS/v1132_speed_*.json):
 COLD = a new browser context (empty cache) loading the dashboard with the page in the address; WARM = the page opened
 in an already loaded dashboard. Each page RUNS times per mode; the median must meet the limit (each run is printed).
 No model may be called while pages open: the wrapper's call entry points raise in this process.
+On GitHub's shared computer (slow, no graphics card) every page is still opened and the model check still counts, but the
+time limits are not judged: they are a promise about the maintainer's PC.
 """
 import json
 import os
@@ -40,6 +42,7 @@ from jarvis_engine import db, wrapper  # noqa: E402
 from jarvis_gui import runtime, server  # noqa: E402
 
 SHELL_MS, LOADED_MS = 1000, 2000
+SHARED_PC = os.environ.get("GITHUB_ACTIONS") == "true"
 RUNS = 3
 MAX_S = 20
 
@@ -110,6 +113,8 @@ class PageSpeed(unittest.TestCase):
             print("V1132 SPEED %-4s %-26s shell %7s loaded %7s reqs %3d long %s" % (
                 mode, key, r.get("shell_ms"), r.get("loaded_ms"), len(r.get("reqs", [])), r.get("long_tasks")),
                 file=sys.stderr, flush=True)
+        if SHARED_PC:
+            return
         shell = [r["shell_ms"] if isinstance(r.get("shell_ms"), (int, float)) else 1e9 for r in runs]
         loaded = [r["loaded_ms"] if isinstance(r.get("loaded_ms"), (int, float)) else 1e9 for r in runs]
         with self.subTest(mode=mode, page=key):
@@ -135,6 +140,8 @@ class PageSpeed(unittest.TestCase):
             self.browser.call("Target.closeTarget", targetId=tid)
             self.browser.call("Target.disposeBrowserContext", browserContextId=ctx)
         self.assertEqual(self.model_calls, [], "no model call on page open")
+        if SHARED_PC:
+            self.skipTest("every page opened without a model call; the time limits are not judged on GitHub's computer")
 
 
 if __name__ == "__main__":
