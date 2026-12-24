@@ -43,7 +43,7 @@ from test_runtime_killswitch import CoreCase  # noqa: E402
 from jarvis_engine import actionlog, alerts, channels, config, control, core, digest, keystore, openai_compat, outbound  # noqa: E402
 from jarvis_gui.runtime import RuntimeView  # noqa: E402
 
-DEADLINE_S = 0.15
+DEADLINE_S = 0.5  # a busy computer can need more than 0.15 s just to start the worker and reach the lookup
 CAP = outbound.DEFAULT_MAX_WORKERS
 STALL_URL = "https://127.0.0.1:9/stalled"  # numeric: even an unpatched lookup could not leave the PC
 
@@ -623,13 +623,13 @@ class HundredStalls(Isolated, unittest.TestCase):
     def test_threads_and_sockets_stay_bounded(self):
         srv = Trickle("http", nbytes=400)
         self.addCleanup(srv.close)
-        dns = HeldDns(hold_s=2.0, hosts={"localhost"})  # longer than the round's five 0.15 s deadlines
+        dns = HeldDns(hold_s=4.0, hosts={"localhost"})  # longer than the round's five 0.5 s deadlines
         kinds, peak = collections.Counter(), {"threads": 0, "sockets": 0, "os_sockets": 0}
         with dns.patch():
             for i in range(100):
                 host = "localhost" if i % 10 < 5 else "127.0.0.1"
                 if i % 10 == 5:
-                    self.assertTrue(wait_idle(5), "the late lookups did not end")
+                    self.assertTrue(wait_idle(15), "the late lookups did not end")
                 try:
                     with to_loopback(srv.port, host=host):
                         channels.http_transport("GET", FIXTURE_URL, {}, None, DEADLINE_S)

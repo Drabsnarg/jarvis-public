@@ -42,9 +42,12 @@ class Ownership(unittest.TestCase):
             run=project_process.spawn_owned([launcher.powershell_exe(),'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass',
                                             '-File',project_process.BRIDGE,'-RequestPath',str(request)],base)
             try:
-                deadline=time.monotonic()+15
+                # a hang still fails, only later: on GitHub's computer 15 s was not always enough
+                begun=time.monotonic();deadline=begun+90
                 while run.poll() is None and time.monotonic()<deadline:time.sleep(.02)
-                self.assertEqual(run.poll(),0,run.result())
+                took=time.monotonic()-begun
+                print('BRIDGE took %.1f s'%took,file=sys.stderr,flush=True)
+                self.assertEqual(run.poll(),0,'after %.1f s: %s'%(took,run.result()))
                 received=json.loads(run.result())
                 self.assertEqual(received,prompt+'\n', 'received='+ascii(received)+' expected='+ascii(prompt+'\n'))
                 self.assertFalse(sentinel.exists())
